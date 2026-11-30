@@ -116,7 +116,7 @@
       <button id="listBack" class="back" aria-label="Back to map">‹ Map</button>
       <h1>My hikes</h1>
     </div>
-    <div class="seg tabs"><a class="on" href="#/hikes" data-tab>Hikes</a><a href="#/places" data-tab>Places</a></div>
+    <div class="seg tabs"><a class="on" href="#/hikes" data-tab>Hikes</a><a href="#/places" data-tab>Places</a><a href="#/goals" data-tab>Goals</a></div>
     <div class="tool-row">
       <button id="importBtn" class="btn small">⬆ Import GPX</button>
       <button id="exportAllBtn" class="btn small">⬇ Export all</button>
@@ -172,7 +172,7 @@
       <button id="placesBack" class="back" aria-label="Back to map">‹ Map</button>
       <h1>My places</h1>
     </div>
-    <div class="seg tabs"><a href="#/hikes" data-tab>Hikes</a><a class="on" href="#/places" data-tab>Places</a></div>
+    <div class="seg tabs"><a href="#/hikes" data-tab>Hikes</a><a class="on" href="#/places" data-tab>Places</a><a href="#/goals" data-tab>Goals</a></div>
     <ul id="placeList" class="hike-list"></ul>
   </section>
 
@@ -312,6 +312,16 @@
     </div>
   </section>
 
+  <!-- Phase 3.3: goals, peak lists, badges -->
+  <section id="goalsView" class="view hidden" aria-label="Goals">
+    <div class="view-head">
+      <button id="goalsBack" class="back" aria-label="Back to map">‹ Map</button>
+      <h1>Goals &amp; badges</h1>
+    </div>
+    <div class="seg tabs"><a href="#/hikes" data-tab>Hikes</a><a href="#/places" data-tab>Places</a><a class="on" href="#/goals" data-tab>Goals</a></div>
+    <div id="goalsBody"><p class="empty">Loading…</p></div>
+  </section>
+
   <!-- Phase 3.2: trail search card (shows on the map after you pick a result) -->
   <div id="trCard" class="tr-card hidden">
     <div id="trCardText" class="tr-card-text"></div>
@@ -394,6 +404,8 @@
   <script src="safety.js"></script>
   <script src="weather.js"></script>
   <script src="trails.js"></script>
+  <script src="peaks.js"></script>
+  <script src="goals.js"></script>
   <script src="offline.js"></script>
   <script src="app.js"></script>
 </body>

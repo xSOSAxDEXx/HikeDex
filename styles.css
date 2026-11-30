@@ -475,3 +475,27 @@ body.recording .fab.tr { display: none; }
 .tr-card-text { display: flex; flex-direction: column; gap: 2px; font-size: 15px; margin-bottom: 8px; }
 .tr-card-acts { display: flex; flex-wrap: wrap; gap: 6px; }
 #trailsView .wide { margin-top: 10px; }
+
+/* ---------- Phase 3.3: goals, peaks, badges ---------- */
+.tabs { grid-template-columns: repeat(3, 1fr) !important; }
+.goal { background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 4px; }
+.goal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; }
+.goal-in { width: 84px; font-size: 15px; padding: 4px 6px; border: 1px solid #cdd5cd; border-radius: 6px; text-align: right; }
+.goal-bar { position: relative; height: 12px; background: #e2e7e2; border-radius: 6px; overflow: hidden; }
+.goal-bar span { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #2e5a3f, #2f8f4e); border-radius: 6px; }
+.goal-bar i { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #1d2a21; opacity: 0.6; }
+.peak-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.peak-row { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 10px; padding: 6px 10px; }
+.peak-row.done { background: #eaf6ee; }
+.peak-check { flex: 0 0 28px; height: 28px; border-radius: 50%; border: 2px solid #8a958d; background: #fff; color: #fff; font-weight: 900; }
+.peak-row.done .peak-check { background: #2f8f4e; border-color: #2f8f4e; }
+.peak-name { flex: 1; min-width: 0; }
+.peak-date { white-space: nowrap; }
+.peak-go { font-size: 13px; padding: 4px; }
+.badge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.badge-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; background: #fff; border-radius: 12px; padding: 10px 8px; opacity: 0.45; filter: grayscale(1); }
+.badge-card.got { opacity: 1; filter: none; box-shadow: 0 1px 4px rgba(47,143,78,0.35); }
+.badge-icon { font-size: 30px; }
+.badge-card .dlabel { text-transform: none; letter-spacing: 0; }
+.peak-icon span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid #6b4f2a; color: #6b4f2a; font-size: 11px; font-weight: 900; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
+.peak-icon span.done { background: #2f8f4e; border-color: #fff; color: #fff; }

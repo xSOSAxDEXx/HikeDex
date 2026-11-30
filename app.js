@@ -281,6 +281,7 @@
     hideModal();
     if (saved) {
       toast(`Saved “${saved.name}” — ${(saved.stats.distM / M_PER_MI).toFixed(2)} mi`, 4000);
+      setTimeout(() => HD.Goals.scanHikes([saved]), 4500);          // did this hike bag a summit?
       location.hash = '#/hike/' + encodeURIComponent(saved.id);   // show the hike's detail page
     }
   }
@@ -318,6 +319,7 @@
   // ---------- Weather (Phase 3.1) ----------
   HD.Weather.init({ toast, getCenter: () => map.getCenter() });
   HD.Trails.init({ map, layersControl, toast });                   // Phase 3.2: trail search
+  HD.Goals.init({ map, toast });                                   // Phase 3.3: goals, peaks, badges
 
   // ---------- Offline maps (Step 6) ----------
   HD.Offline.init({
@@ -414,6 +416,8 @@
     } else if (h === '#/group' || h.startsWith('#/join/')) {
       HD.History.hideAll(); HD.Waypoints.hidePlaces();
       HD.Group.show(h.startsWith('#/join/') ? decodeURIComponent(h.slice(7)) : '');
+    } else if (h === '#/goals') {
+      HD.History.hideAll(); HD.Waypoints.hidePlaces(); HD.Goals.show();
     } else if (h === '#/trails') {
       HD.History.hideAll(); HD.Waypoints.hidePlaces(); HD.Trails.show();
     } else if (h === '#/weather') {
@@ -430,6 +434,7 @@
     if (h !== '#/chat') HD.Chat.hide();
     if (h !== '#/weather') HD.Weather.hide();
     if (h !== '#/trails') HD.Trails.hide();
+    if (h !== '#/goals') HD.Goals.hide();
   }
   window.addEventListener('hashchange', route);
   route();
