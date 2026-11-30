@@ -1,0 +1,81 @@
+# Builds the HikeDex Android app (APK) on GitHub's servers every time the app code changes,
+# signs it with the permanent HikeDex key (stored as repository secrets), and publishes it as a
+# GitHub Release. Download link for the newest version:
+#   https://github.com/xSOSAxDEXx/HikeDex/releases/latest/download/HikeDex.apk
+name: Build Android app
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'supabase/**'
+      - '.github/workflows/keep-supabase-awake.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write          # needed to publish the release
+
+concurrency:
+  group: android-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor and plugins
+        run: npm install --no-audit --no-fund
+
+      - name: Copy the web app into the Android app
+        run: npm run www
+
+      - name: Create the Android project
+        run: |
+          npx cap add android
+          npm run patch-android
+          npx cap sync android
+
+      - name: Build the APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Sign the APK with the HikeDex key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::error::Signing key secrets (ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD) are missing"
+            exit 1
+          fi
+          echo "$KS_B64" | base64 -d > hikedex.jks
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks hikedex.jks --ks-pass env:KS_PASS --ks-key-alias hikedex --key-pass env:KS_PASS --out HikeDex.apk aligned.apk
+          "$BT/apksigner" verify --print-certs HikeDex.apk | head -3
+          rm -f hikedex.jks
+
+      - name: Publish as a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-v${VERSION_CODE}" HikeDex.apk \
+            --title "HikeDex for Android 1.0.${VERSION_CODE}" \
+            --notes "Built from ${GITHUB_SHA::7}. Install: download HikeDex.apk on your phone and open it. Updates install over the old version and keep your data." \
+            --latest

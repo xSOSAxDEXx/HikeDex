@@ -1,0 +1,13 @@
+{
+  "appId": "io.github.xsosaxdexx.hikedex",
+  "appName": "HikeDex",
+  "webDir": "www",
+  "android": {
+    "useLegacyBridge": true
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#2f8f4e"
+    }
+  }
+}

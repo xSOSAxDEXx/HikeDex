@@ -121,6 +121,9 @@
       <button id="importBtn" class="btn small">⬆ Import GPX</button>
       <button id="exportAllBtn" class="btn small">⬇ Export all</button>
       <input id="importFile" type="file" multiple hidden>
+      <button id="backupBtn" class="btn small">💾 Back up everything</button>
+      <button id="restoreBtn" class="btn small">♻️ Restore backup</button>
+      <input id="restoreFile" type="file" hidden>
     </div>
     <div id="totals" class="totals"></div>
     <ul id="hikeList" class="hike-list"></ul>
@@ -400,6 +403,7 @@
   <script src="history.js"></script>
   <script src="fit.js"></script>
   <script src="gpx.js"></script>
+  <script src="backup.js"></script>
   <script src="config.js"></script>
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin=""></script>
   <script src="group.js"></script>

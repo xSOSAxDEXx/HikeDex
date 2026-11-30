@@ -114,6 +114,7 @@ HD.db = (() => {
     // Photos
     async putPhoto(p)       { return req((await store('photos', 'readwrite')).put(p)); },
     async photosFor(wpId)   { return req((await store('photos')).index('wpId').getAll(wpId)); },
+    async allPhotos()       { return req((await store('photos')).getAll()); },
     async deletePhoto(id)   { return req((await store('photos', 'readwrite')).delete(id)); },
 
     /** Save a waypoint plus photo additions/removals all at once. */

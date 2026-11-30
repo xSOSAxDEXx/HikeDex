@@ -370,6 +370,7 @@
   // Each screen has its own address (#/hikes, #/hike/<id>, #/places, #/wp/<id>) so the Android back button works.
   HD.History.init({ toast });
   HD.GPX.init({ toast });                                          // Step 5: GPX import/export
+  HD.Backup.init({ toast });                                       // full backup & restore
   HD.Group.init({ toast });                                        // Phase 2: groups
   // Chat must register on the group channel before live locations connect it
   let spotMarker = null;
