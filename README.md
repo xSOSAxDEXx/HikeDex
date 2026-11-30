@@ -22,7 +22,8 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 | P3.2 | Trail search & place search (OpenStreetMap) | ✅ Built |
 | P3.3 | Yearly goals, badges, NH 48 peak-bagging | ✅ Built |
 | P3.4 | Garmin FIT import with heart rate | ✅ Built |
-| Later | Android app wrapper (screen-off GPS, notifications, Health Connect) · Meshtastic radio route · more peak lists | Ideas |
+| App | **Android app** (Capacitor): screen-off GPS, notifications, Health Connect, full backup/restore | ✅ Built (needs signing secrets once) |
+| Later | Push notifications when the app is fully closed · Meshtastic radio route · more peak lists · Play Store | Ideas |
 
 ## Features
 
@@ -124,6 +125,23 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
 - Importing the same activity twice (as FIT or GPX) is skipped
 - **Health Connect / Apple Health** aren't reachable from a web app; Health Connect would come with the Android app wrapper
 
+### Android app
+The same HikeDex, packaged as a real Android app with native extras. **Built automatically by GitHub** every time the code changes (Actions → *Build Android app*, ~3 min) and published as a **GitHub Release**.
+- **Install / update:** on your phone open **https://github.com/xSOSAxDEXx/HikeDex/releases/latest/download/HikeDex.apk** → open the downloaded file → allow "install unknown apps" for Chrome/Files the first time → Install. Updates install **over** the old app and keep your data (same signing key). The app shows a **"new version ready"** banner when there's an update
+- **Recording & sharing with the screen off:** while recording or sharing, Android shows a *"HikeDex is recording / sharing"* notification and GPS keeps running in your pocket. No more keeping the screen on. If it stops anyway: Settings → Apps → HikeDex → **Battery → Unrestricted**
+- **Notifications:** group messages, 🆘 Need help (urgent channel) and safety alerts appear as Android notifications while HikeDex is in the background (open, recording or sharing). Alerts when the app is **fully closed** need push notifications: a later step
+- **Health Connect** (Hikes → ❤️ *Health & app settings*): connect once, then
+  - **Add watch heart rate to my hikes**: pulls heart rate recorded by your watch (Galaxy Watch/Samsung Health, Fitbit, Garmin Connect…) for the time of each hike → avg/max + ❤️ chart
+  - **Import workouts from other apps** (last 30 days, over 0.1 mi): imported as hikes **without a route**, since Health Connect doesn't share routes between apps
+  - Optionally **writes the distance** of hikes you record to Health Connect
+- **Built-in code:** works fully offline from the first launch (map and server libraries bundled)
+- **Moving your data from Chrome into the app:** in Chrome, Hikes → **💾 Back up everything** → in the app, Hikes → **♻️ Restore backup** → pick the file. Hikes, points, waypoints + photos, goals, peaks and settings come over. Downloaded maps need re-downloading (tap Resume), and re-join your group with its invite code
+- **Signing key:** stored as two GitHub repository secrets (`ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`); keep the backup copy safe. Losing it would mean uninstalling and reinstalling (back up first)
+- Files: `package.json`, `capacitor.config.json`, `android-build/` (build scripts), `.github/workflows/android.yml`, `native.js` (app-only features), `privacy.html` (required by Health Connect)
+
+### Full backup & restore
+Hikes → **💾 Back up everything** saves one `.json` file with all hikes + GPS points, waypoints + photos, goals, bagged peaks, offline-area list and settings (share menu or Downloads). **♻️ Restore backup** merges a backup into this phone. Anything already here is skipped, so restoring twice is safe. Not included: downloaded map tiles and group membership.
+
 ### Group hiking — Phase 2
 **Backend:** Supabase, free plan, project `HikeDex` (us-east-2). The database setup is in `supabase/setup.sql` (also saved as a snippet in the Supabase SQL Editor); the public connection settings are in `config.js`.
 - **Hybrid design:** every group message is a small packet (`id, groupId, from, ts, kind, body`). Today packets travel through Supabase; later a **Meshtastic** LoRa radio can be added as a second route for no-signal areas, without changing the rest of the app
@@ -179,6 +197,8 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
 | `goals.js` | Goals, badges, peak-bagging, peak map layer |
 | `peaks.js` | Peak list data (NH 48 summits) |
 | `fit.js` | Garmin FIT file reader |
+| `backup.js` | Full backup & restore |
+| `native.js` | Android-app-only features: background GPS, notifications, Health Connect, update banner |
 | `share.js` | Shared routes, shared places, meeting point (map layers, chat cards, save-to-mine) |
 | `safety.js` | Safety alerts: stopped, off route, not heard from; snooze; status pauses |
 | `config.js` | Supabase project address + public (publishable) key |
@@ -199,7 +219,7 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 5. Wait 1–2 minutes. Your app is at **https://xsosaxdexx.github.io/HikeDex/** (use the same capital letters).
 
 ### Updating to a new version
-Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v19`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
+Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v21`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
 
 ## Testing on Android
 
