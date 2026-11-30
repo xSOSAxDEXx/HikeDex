@@ -91,6 +91,7 @@
     updateGpsChip(accuracy);
     recorder.handlePosition(p);
     HD.Live.onPosition(p);
+    HD.Safety.onMyPosition(p);
     $('accVal').textContent = `± ${Math.round(accuracy * FT_PER_M)} ft`;
     $('eleVal').textContent = (altitude == null) ? 'n/a' : `${Math.round(altitude * FT_PER_M).toLocaleString()} ft`;
     $('posVal').textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
@@ -388,6 +389,7 @@
     getMyPos: () => lastPos ? { lat: lastPos.coords.latitude, lng: lastPos.coords.longitude } : null,
     startGps: () => { if (watchId === null) startWatching(); }
   });
+  HD.Safety.init({ map, toast });                                  // Phase 2: safety alerts
   if (location.hash && location.hash !== '#') {
     // Opened straight to a sub-screen: put the map underneath it in the back-button history
     const h = location.hash;

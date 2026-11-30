@@ -51,6 +51,16 @@
     <button id="helpClose" class="btn small" aria-label="Dismiss">✕</button>
   </div>
 
+  <!-- Phase 2 step 5: safety alerts (stopped / off route / not heard from) -->
+  <div id="safetyBanner" class="safety-banner hidden" role="alert">
+    <span id="safetyText"></span><b id="safetyMore" class="safety-more"></b>
+    <div class="safety-acts">
+      <button id="safetyShow" class="btn small">Show</button>
+      <button id="safetySnooze" class="btn small">Snooze 30 min</button>
+      <button id="safetyClose" class="btn small" aria-label="Dismiss">✕</button>
+    </div>
+  </div>
+
   <div class="fab-stack">
     <button id="recBtn" class="fab rec" aria-label="Record a hike" title="Record a hike">
       <span class="rec-dot" aria-hidden="true"></span>
@@ -344,6 +354,7 @@
   <script src="live.js"></script>
   <script src="chat.js"></script>
   <script src="share.js"></script>
+  <script src="safety.js"></script>
   <script src="offline.js"></script>
   <script src="app.js"></script>
 </body>

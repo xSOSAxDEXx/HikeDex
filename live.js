@@ -32,6 +32,7 @@ HD.Live = (() => {
   const mates = new Map();     // user_id -> { name, lat, lng, alt, acc, ts, marker }
   const listeners = {};        // other features (chat) listening on the same group channel
   const readyHooks = [];
+  const locHooks = [];         // safety alerts watch every position update
   const toast = (m, ms) => (opts.toast || console.log)(m, ms);
 
   // ---------- Keep screen on while sharing (Chrome stops GPS when the screen goes off) ----------
@@ -183,6 +184,7 @@ HD.Live = (() => {
       m.marker.setIcon(mateIcon(p.from, m));
     }
     mates.set(p.from, m);
+    locHooks.forEach((f) => { try { f(p.from, m); } catch (e) { console.warn(e); } });
     updateUi();
   }
   function removeMate(id) {
@@ -273,7 +275,8 @@ HD.Live = (() => {
     try { const r = await channel.send({ type: 'broadcast', event, payload }); return r === 'ok'; } catch { return false; }
   }
   const onReady = (fn) => readyHooks.push(fn);
+  const onLoc = (fn) => locHooks.push(fn);
 
-  return { init, onPosition, connect, on, broadcast, onReady, get ready() { return ready; }, get me() { return me; },
+  return { init, onPosition, connect, on, broadcast, onReady, onLoc, colorFor, get ready() { return ready; }, get me() { return me; },
            get sharing() { return sharing; }, _mates: mates };
 })();

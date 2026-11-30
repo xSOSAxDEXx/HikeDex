@@ -424,3 +424,16 @@ body:not(.in-group) .group-only { display: none !important; }
 .share-notes { font-size: 14px; color: #444; margin-top: 2px; }
 .share-acts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; }
 .share-act { padding: 4px 0; font-size: 14px; }
+
+/* ---------- Phase 2 step 5: safety alerts ---------- */
+.safety-banner {
+  position: fixed; left: 10px; right: 10px; top: calc(var(--safe-top) + 100px); z-index: 1170;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; border-radius: 12px;
+  background: #f59f00; color: #1d1d1d; font-weight: 700; box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+}
+.safety-banner.soft { background: #e9ecef; color: #343a40; font-weight: 600; }
+.safety-banner > span { flex: 1 1 60%; }
+.safety-more { font-size: 12px; background: rgba(0,0,0,0.15); border-radius: 8px; padding: 1px 6px; }
+.safety-more:empty { display: none; }
+.safety-acts { display: flex; gap: 6px; flex: 1 1 100%; justify-content: flex-end; }
+.help-banner:not(.hidden) ~ .safety-banner { top: calc(var(--safe-top) + 170px); }

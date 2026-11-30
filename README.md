@@ -17,7 +17,8 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 | P2.2 | Live group locations on the map (on/off switch) | ✅ Built |
 | P2.3 | Chat & quick statuses ("At summit", "Need help"…) | ✅ Built |
 | P2.4 | Shared routes, shared places & meeting point | ✅ Built |
-| P2.5 | Safety alerts (member stopped / off-route) | ⏳ Next |
+| P2.5 | Safety alerts (member stopped / off-route / not heard from) | ✅ Built |
+| P3 | Nice-to-haves (trail search, weather, Garmin/Health import, goals) · Meshtastic radio route · Android app wrapper | Ideas |
 
 ## Features
 
@@ -118,6 +119,13 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
   - **🚩 Meeting point:** open a waypoint (or press and hold the map to make one) → **🚩 Meeting point**. Everyone gets a red-flag marker plus a **"🚩 Meet: … · 0.6 mi away"** chip under the sharing switch. Tap the chip to zoom to it, or **✕** twice to clear it for everyone. The newest meeting point replaces older ones
   - **In the chat** these show as cards with **Show on map** and **💾 Save to my hikes / Save to my places** (saved routes become purple-tagged *Route* entries; saving twice is caught)
   - Like messages, they wait for signal and send later if you're offline
+- **Step 5 (built): safety alerts.** Each phone watches the group members who are sharing:
+  - **⏱️ Stopped:** a member hasn't moved more than ~100 ft for **20 minutes**, while their updates are still arriving
+  - **🧭 Off route:** a member is more than **330 ft** from the group's route for **5 minutes**. The group's route is the newest route shared in chat in the last 24 h. **You** also get warned if *you* wander off it
+  - **📵 Not heard from:** no update from a sharing member for **30 minutes**. Shown as a soft grey notice with no vibration, because no signal is common on trails
+  - **Amber banner** with **Show** (zooms to them, or to the route if it's you), **Snooze 30 min** (re-alerts afterwards if it's still true) and **✕** (quiet until the situation changes). Alerts show one at a time; "+2" means more are waiting. Need help stays red and separate
+  - **Statuses pause alerts:** ⏸️ *Taking a break* or ⛰️ *At summit* pause that person's stopped alert for 30 min; 👍 *All good* snoozes their alerts for 30 min; 🚗 *Back at car* pauses all their alerts for 3 hours
+  - Alerts only work for members with **Sharing ON**, and only on phones with HikeDex open
 - **Sign-in is invisible:** each phone gets a private anonymous account. No email or password
 - **Security:** Row Level Security, so only members can see a group, its messages and locations; live channels are private to members (tested locally and on the live server)
 - **Keeping the free server awake:** a GitHub Action (`.github/workflows/keep-supabase-awake.yml`) pings it every 3 days, because free Supabase projects pause after a week of inactivity. You can also run it by hand: GitHub repo → **Actions** → *Keep Supabase awake* → **Run workflow**
@@ -138,6 +146,7 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
 | `live.js` | Live locations: sharing switch, sending, member dots on the map |
 | `chat.js` | Group chat, quick statuses, Need-help alert, offline outbox |
 | `share.js` | Shared routes, shared places, meeting point (map layers, chat cards, save-to-mine) |
+| `safety.js` | Safety alerts: stopped, off route, not heard from; snooze; status pauses |
 | `config.js` | Supabase project address + public (publishable) key |
 | `supabase/setup.sql` | Database tables, security rules and server functions (run once in Supabase) |
 | `stats.js` | Distance, moving time, pace, elevation math and GPS clean-up |
@@ -156,7 +165,7 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 5. Wait 1–2 minutes. Your app is at **https://xsosaxdexx.github.io/HikeDex/** (use the same capital letters).
 
 ### Updating to a new version
-Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v14`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
+Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v15`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
 
 ## Testing on Android
 
@@ -216,6 +225,13 @@ Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–
 3. Phone A: press and hold the map somewhere → in the waypoint screen tap **🚩 Meeting point** → **Done**.
 4. Phone B: a 🚩 flag on the map and a "🚩 Meet: … · x mi away" chip. Tap the chip → map zooms there. Tap **✕** twice → cleared on both phones.
 5. Phone A: open a waypoint → **📤 Share with group** → on B, chat card → **💾 Save to my places**.
+
+### Phase 2: safety alerts (real-world test; takes a while)
+1. Phone A shares a route with the group (📤 on a route page), then both phones turn **Sharing ON**.
+2. **Off route:** walk phone B ~400 ft away from the shared route and stay there 5+ minutes. Phone A shows "🧭 … off the group route", and phone B shows "You're … off the group route".
+3. **Stopped:** leave phone B still (sharing on, app open) for 20 minutes. Phone A shows "⏱️ … hasn't moved for 20 min". Tap **Snooze 30 min**.
+4. Phone B posts **⏸️ Taking a break**: the stopped alert clears on A.
+5. **Not heard from:** turn on Airplane mode on phone B for 30+ minutes. Phone A shows a grey "📵 No update from …".
 
 ### Step 6: offline maps
 1. Reopen the app: the map should now look like a USGS topo quad (layers menu shows USGS Topo selected).
