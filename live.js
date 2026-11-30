@@ -30,6 +30,8 @@ HD.Live = (() => {
   let lastSent = null;         // { lat, lng, t }
   let latestFix = null;        // newest GPS reading
   const mates = new Map();     // user_id -> { name, lat, lng, alt, acc, ts, marker }
+  const listeners = {};        // other features (chat) listening on the same group channel
+  const readyHooks = [];
   const toast = (m, ms) => (opts.toast || console.log)(m, ms);
 
   // ---------- Keep screen on while sharing (Chrome stops GPS when the screen goes off) ----------
@@ -59,9 +61,12 @@ HD.Live = (() => {
     channel = c.channel('group:' + g.id, { config: { private: true, broadcast: { self: false } } });
     channel.on('broadcast', { event: 'loc' }, ({ payload }) => receive(payload));
     channel.on('broadcast', { event: 'loc-off' }, ({ payload }) => removeMate(payload && payload.from));
+    for (const ev of Object.keys(listeners)) {
+      channel.on('broadcast', { event: ev }, ({ payload }) => listeners[ev].forEach((f) => f(payload)));
+    }
     channel.subscribe((status, err) => {
       ready = status === 'SUBSCRIBED';
-      if (ready) retries = 0;
+      if (ready) { retries = 0; readyHooks.forEach((f) => f()); }
       updateUi();
       if (ready && sharing && latestFix) send(true);
       // Connection refused or dropped (e.g. weak signal, or Supabase still warming up): try again with growing pauses
@@ -260,5 +265,15 @@ HD.Live = (() => {
     connect();
   }
 
-  return { init, onPosition, connect, get sharing() { return sharing; }, _mates: mates };
+  /** Let another feature listen for a broadcast event on the group channel (call before init). */
+  function on(event, fn) { (listeners[event] = listeners[event] || []).push(fn); }
+  /** Send a broadcast to the group; resolves false if not connected right now. */
+  async function broadcast(event, payload) {
+    if (!channel || !ready) return false;
+    try { const r = await channel.send({ type: 'broadcast', event, payload }); return r === 'ok'; } catch { return false; }
+  }
+  const onReady = (fn) => readyHooks.push(fn);
+
+  return { init, onPosition, connect, on, broadcast, onReady, get ready() { return ready; }, get me() { return me; },
+           get sharing() { return sharing; }, _mates: mates };
 })();

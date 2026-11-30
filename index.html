@@ -26,6 +26,7 @@
     <span class="brand">⛰ HikeDex</span>
     <span class="top-right">
       <span id="netBadge" class="badge online">Online</span>
+      <a id="chatBtn" class="top-btn chat-btn hidden" href="#/chat" aria-label="Group chat">💬<span id="chatBadge" class="badge-count hidden">0</span></a>
       <a id="groupBtn" class="top-btn" href="#/group" aria-label="Group">👥</a>
       <a id="hikesBtn" class="top-btn" href="#/hikes">Hikes</a>
     </span>
@@ -37,6 +38,13 @@
       <span class="share-led"></span>
       <span class="share-text"><b id="shareTitle">Sharing OFF</b><span id="shareSub"></span></span>
     </button>
+  </div>
+
+  <!-- Phase 2 step 3: "Need help" alert -->
+  <div id="helpBanner" class="help-banner hidden" role="alert">
+    <span id="helpText"></span>
+    <button id="helpShow" class="btn small">Show</button>
+    <button id="helpClose" class="btn small" aria-label="Dismiss">✕</button>
   </div>
 
   <div class="fab-stack">
@@ -261,6 +269,26 @@
     </div>
   </section>
 
+  <!-- Phase 2 step 3: group chat -->
+  <section id="chatView" class="view chat-view hidden" aria-label="Group chat">
+    <div class="view-head">
+      <button id="chatBack" class="back" aria-label="Back">‹ Back</button>
+      <h1 id="chatTitle">Group chat</h1>
+    </div>
+    <div class="chat-scroll">
+      <p id="chatEmpty" class="empty">No messages yet. Say hi, or tap a quick status below.</p>
+      <ul id="chatList" class="chat-list"></ul>
+    </div>
+    <div class="chat-compose">
+      <p id="chatOffline" class="chat-offline hidden">No signal: messages will send automatically when you're back online.</p>
+      <div id="statusChips" class="status-chips"></div>
+      <div class="inline-row">
+        <input id="chatInput" type="text" maxlength="500" placeholder="Message the group…" autocomplete="off" enterkeyhint="send">
+        <button id="chatSend" class="btn primary">Send</button>
+      </div>
+    </div>
+  </section>
+
   <!-- Full-screen photo viewer -->
   <div id="photoViewer" class="photo-viewer hidden">
     <img id="pvImg" alt="Waypoint photo">
@@ -305,6 +333,7 @@
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin=""></script>
   <script src="group.js"></script>
   <script src="live.js"></script>
+  <script src="chat.js"></script>
   <script src="offline.js"></script>
   <script src="app.js"></script>
 </body>

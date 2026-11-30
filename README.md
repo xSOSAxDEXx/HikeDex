@@ -15,8 +15,9 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 | 6 | Offline map download for an area | ✅ Built |
 | P2.1 | Groups: create / join by invite code or link (Supabase) | ✅ Built |
 | P2.2 | Live group locations on the map (on/off switch) | ✅ Built |
-| P2.3 | Chat & quick statuses ("At summit", "Need help"…) | ⏳ Next |
-| P2.4–5 | Shared routes & meeting points, safety alerts | — |
+| P2.3 | Chat & quick statuses ("At summit", "Need help"…) | ✅ Built |
+| P2.4 | Shared routes & meeting points | ⏳ Next |
+| P2.5 | Safety alerts (member stopped / off-route) | — |
 
 ## Features
 
@@ -105,6 +106,12 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
   - Someone who opens the app mid-hike sees everyone right away, because the server keeps each sharer's latest position
   - Turning sharing off removes your dot from everyone's map and deletes your saved position
   - Layers menu → **Group members** hides the dots
+- **Step 3 (built): chat and quick statuses.** A **💬** button appears in the top bar when you're in a group, with a red number for unread messages:
+  - **Chat screen:** your messages on the right (green), others on the left with their names, grouped by day. Messages from the last 7 days load from the server; the phone keeps up to 300 per group for reading offline
+  - **One-tap statuses:** ⛰️ At summit · 🆘 Need help · ⬇️ Heading down · ⏸️ Taking a break · 🚗 Back at car · 👍 All good. Statuses include your **location and elevation**, with a **📍 Show on map** link
+  - **🆘 Need help** takes **two taps** (so it isn't sent by accident). Everyone else in the group gets a **flashing red banner** on the map with your name, distance and time, plus a **vibration**. **Show** zooms to your spot
+  - **No signal?** Messages show *🕓 waiting for signal* and send automatically when you're back online. Nothing is lost if the app is closed in between
+  - If the app is open but you're on another screen, new messages pop up briefly at the top
 - **Sign-in is invisible:** each phone gets a private anonymous account. No email or password
 - **Security:** Row Level Security, so only members can see a group, its messages and locations; live channels are private to members (tested locally and on the live server)
 - **Keeping the free server awake:** a GitHub Action (`.github/workflows/keep-supabase-awake.yml`) pings it every 3 days, because free Supabase projects pause after a week of inactivity. You can also run it by hand: GitHub repo → **Actions** → *Keep Supabase awake* → **Run workflow**
@@ -123,6 +130,7 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
 | `offline.js` | Offline maps: USGS layers, area/route downloads, progress, manager, auto-switch |
 | `group.js` | Group hiking: sign-in, create/join/leave, invite links, members |
 | `live.js` | Live locations: sharing switch, sending, member dots on the map |
+| `chat.js` | Group chat, quick statuses, Need-help alert, offline outbox |
 | `config.js` | Supabase project address + public (publishable) key |
 | `supabase/setup.sql` | Database tables, security rules and server functions (run once in Supabase) |
 | `stats.js` | Distance, moving time, pace, elevation math and GPS clean-up |
@@ -141,7 +149,7 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 5. Wait 1–2 minutes. Your app is at **https://xsosaxdexx.github.io/HikeDex/** (use the same capital letters).
 
 ### Updating to a new version
-Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v11`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
+Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v13`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
 
 ## Testing on Android
 
@@ -188,6 +196,13 @@ Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–
 5. Tap A's dot on phone B: you'll see distance, elevation and how recent the update is.
 6. Phone A: tap **Sharing ON** to turn it off. A's dot disappears from B ("… stopped sharing").
 
+### Phase 2: chat
+1. Both phones in the same group. Phone A: tap **💬** → type a message → **Send**.
+2. Phone B: a red **1** appears on 💬 and the message pops up at the top. Open chat to read and reply.
+3. Phone A: turn on **Airplane mode** → tap **⛰️ At summit**. It shows "waiting for signal". Turn Airplane mode off: it sends within a few seconds and appears on B with **📍 Show on map**.
+4. Phone A: tap **🆘 Need help** twice. Phone B (on the map screen): a red banner appears and the phone vibrates. Tap **Show**.
+5. Close and reopen the app on B: the chat history is still there.
+
 ### Step 6: offline maps
 1. Reopen the app: the map should now look like a USGS topo quad (layers menu shows USGS Topo selected).
 2. Zoom to a hiking area (a few miles across) → **⬇** → **Download**. Watch the progress bar finish → "saved for offline use".
@@ -209,6 +224,7 @@ Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–
 - **Import picker shows all files**, not only .gpx, on purpose: Android often greys out .gpx files when a picker is restricted to them. Non-GPX files are rejected with a message.
 - Imported elevation gain is computed by HikeDex (3 m dead-band), so it can differ a little from what Garmin or Gaia show for the same track.
 - Following a planned route on the main map while hiking is not built yet; it's a candidate for later.
+- **Group alerts only arrive while HikeDex is open** (any screen). Notifications when the app is closed need push notifications, a later upgrade.
 - **Offline maps are US only** (USGS). Worldwide offline maps would need vector maps (e.g. Protomaps + MapLibre) or a paid map service: a possible later project.
 - **Keep the app open while an offline download runs**; it pauses if you leave. Resume continues where it stopped.
 - **Not tested against the live USGS server from the build workspace.** If a download fails right away with "could not be reached or does not allow saving" even with good signal, report it; that would mean USGS blocks web apps from saving tiles.

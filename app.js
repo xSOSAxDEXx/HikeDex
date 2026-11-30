@@ -364,6 +364,18 @@
   HD.History.init({ toast });
   HD.GPX.init({ toast });                                          // Step 5: GPX import/export
   HD.Group.init({ toast });                                        // Phase 2: groups
+  // Chat must register on the group channel before live locations connect it
+  let spotMarker = null;
+  HD.Chat.init({                                                   // Phase 2: chat + quick statuses
+    map, toast,
+    getMyPos: () => lastPos ? { lat: lastPos.coords.latitude, lng: lastPos.coords.longitude, alt: lastPos.coords.altitude } : null,
+    onShowSpot: (ll) => {
+      following = false; setBtnState();
+      if (spotMarker) spotMarker.remove();
+      spotMarker = L.circleMarker(ll, { radius: 14, color: '#e0352b', weight: 4, fillOpacity: 0.15 }).addTo(map);
+      setTimeout(() => { if (spotMarker) { spotMarker.remove(); spotMarker = null; } }, 60000);
+    }
+  });
   HD.Live.init({                                                   // Phase 2: live locations
     map, layersControl, toast,
     getMyPos: () => lastPos ? { lat: lastPos.coords.latitude, lng: lastPos.coords.longitude } : null,
@@ -389,6 +401,8 @@
     } else if (h === '#/group' || h.startsWith('#/join/')) {
       HD.History.hideAll(); HD.Waypoints.hidePlaces();
       HD.Group.show(h.startsWith('#/join/') ? decodeURIComponent(h.slice(7)) : '');
+    } else if (h === '#/chat') {
+      HD.History.hideAll(); HD.Waypoints.hidePlaces(); HD.Chat.show();
     } else if (h === '#/offline') {
       HD.History.hideAll(); HD.Waypoints.hidePlaces(); HD.Offline.showList();
     } else {
@@ -396,6 +410,7 @@
     }
     if (h !== '#/offline') HD.Offline.hideList();
     if (h !== '#/group' && !h.startsWith('#/join/')) HD.Group.hide();
+    if (h !== '#/chat') HD.Chat.hide();
   }
   window.addEventListener('hashchange', route);
   route();
