@@ -1,6 +1,6 @@
 /* HikeDex service worker — keeps the app and recently viewed map tiles available offline.
    When you change app files, bump VERSION so phones pick up the new copy. */
-const VERSION = 'v9';
+const VERSION = 'v10';
 const SHELL_CACHE = `shell-${VERSION}`;
 const LIB_CACHE = 'libs-v1';
 const TILE_CACHE = 'tiles-v1';
@@ -21,7 +21,8 @@ const TILE_HOSTS = ['tile.opentopomap.org', 'tile.openstreetmap.org', 'basemap.n
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const shell = await caches.open(SHELL_CACHE);
-    await shell.addAll(SHELL);
+    // cache: 'reload' skips the browser's own short-term cache, so a new version never saves stale files
+    await shell.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })));
     const libs = await caches.open(LIB_CACHE);
     await Promise.all(LIBS.map((u) => libs.add(new Request(u, { mode: 'cors' })).catch(() => {})));
     self.skipWaiting();
@@ -47,7 +48,7 @@ self.addEventListener('fetch', (event) => {
   } else if (url.hostname === 'unpkg.com') {
     event.respondWith(cacheFirst(req, LIB_CACHE));
   } else if (url.origin === self.location.origin) {
-    event.respondWith(staleWhileRevalidate(req));
+    event.respondWith(networkFirst(req));
   }
 });
 
@@ -91,7 +92,24 @@ async function cacheFirst(req, name) {
   return res;
 }
 
-// App files: answer instantly from the saved copy, refresh it in the background.
+// App files: with signal, load the latest version (giving up after 3 s on a weak connection);
+// with no signal, use the saved copy. Updates show up on the first reopen.
+async function networkFirst(req) {
+  const cache = await caches.open(SHELL_CACHE);
+  try {
+    const res = await Promise.race([
+      fetch(req, { cache: 'no-cache' }),          // ask GitHub whether the file changed
+      new Promise((_, reject) => setTimeout(() => reject(new Error('slow')), 3000))
+    ]);
+    if (res.ok) { cache.put(req, res.clone()); return res; }
+    throw new Error('HTTP ' + res.status);
+  } catch {
+    return (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./index.html')) ||
+      new Response('Offline', { status: 503 });
+  }
+}
+
+// (older strategy, kept for reference)
 async function staleWhileRevalidate(req) {
   const cache = await caches.open(SHELL_CACHE);
   const hit = await cache.match(req, { ignoreSearch: true });
