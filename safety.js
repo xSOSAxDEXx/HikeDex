@@ -130,6 +130,7 @@ HD.Safety = (() => {
     fired.set(key, true);
     queue = queue.filter((a) => a.key !== key);
     queue.push({ key, id, type, name: m.name, text, lat: m.lat, lng: m.lng, soft, at: now() });
+    if (!soft && HD.Native) HD.Native.notify('HikeDex safety alert', text, { urgent: true });
   }
   function clear(id, type) {
     const key = `${id}:${type}`;

@@ -9,6 +9,7 @@ HD.Recorder = (() => {
   // ---- Keep-screen-awake (Screen Wake Lock API, supported by Chrome on Android) ----
   let wakeLock = null, wantWake = false;
   async function grabWake() {
+    if (HD.Native && HD.Native.available) return;          // Android app: GPS keeps running with the screen off
     if (!wantWake || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
     try {
       wakeLock = await navigator.wakeLock.request('screen');

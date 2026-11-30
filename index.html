@@ -124,6 +124,7 @@
       <button id="backupBtn" class="btn small">💾 Back up everything</button>
       <button id="restoreBtn" class="btn small">♻️ Restore backup</button>
       <input id="restoreFile" type="file" hidden>
+      <button id="healthBtn" class="btn small native-only">❤️ Health &amp; app settings</button>
     </div>
     <div id="totals" class="totals"></div>
     <ul id="hikeList" class="hike-list"></ul>
@@ -319,6 +320,35 @@
     </div>
   </section>
 
+  <!-- Android app: update banner -->
+  <div id="updBanner" class="upd-banner hidden">
+    <span id="updText"></span>
+    <button id="updGet" class="btn small primary">Download</button>
+    <button id="updLater" class="btn small">Later</button>
+  </div>
+
+  <!-- Android app: Health Connect & settings -->
+  <section id="healthView" class="view hidden" aria-label="Health and app settings">
+    <div class="view-head">
+      <button id="hcBack" class="back" aria-label="Back">‹ Back</button>
+      <h1>Health &amp; app</h1>
+    </div>
+    <h2 class="d-h2">❤️ Health Connect</h2>
+    <div class="wp-info">
+      <div><span class="dlabel">Status</span><b id="hcState">Not connected</b></div>
+      <button id="hcConnect" class="btn primary wide">Connect Health Connect</button>
+      <button id="hcHr" class="btn wide">Add watch heart rate to my hikes</button>
+      <button id="hcList" class="btn wide">Import workouts from other apps</button>
+      <label class="check"><input id="hcWrite" type="checkbox" checked> Write the distance of hikes I record to Health Connect</label>
+      <button id="hcSettings" class="link-btn">Open Health Connect settings</button>
+    </div>
+    <ul id="hcWorkouts" class="hike-list" style="margin-top:10px"></ul>
+    <p class="ele-note">Heart rate comes from whatever writes to Health Connect (e.g. a Galaxy Watch via Samsung Health, Fitbit, Garmin Connect). Workouts from other apps import without a route — Health Connect doesn’t share routes between apps.</p>
+    <h2 class="d-h2">📍 Recording with the screen off</h2>
+    <p class="ele-note">While recording or sharing, HikeDex shows a notification and keeps GPS running in your pocket. If it stops when the screen is off: Settings → Apps → HikeDex → <b>Battery → Unrestricted</b>, and Location → <b>Allow all the time</b> or <b>While using the app</b>.</p>
+    <button id="locSettings" class="btn wide">Open HikeDex app settings</button>
+  </section>
+
   <!-- Phase 3.3: goals, peak lists, badges -->
   <section id="goalsView" class="view hidden" aria-label="Goals">
     <div class="view-head">
@@ -415,6 +445,7 @@
   <script src="trails.js"></script>
   <script src="peaks.js"></script>
   <script src="goals.js"></script>
+  <script src="native.js"></script>
   <script src="offline.js"></script>
   <script src="app.js"></script>
 </body>

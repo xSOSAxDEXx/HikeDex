@@ -499,3 +499,10 @@ body.recording .fab.tr { display: none; }
 .badge-card .dlabel { text-transform: none; letter-spacing: 0; }
 .peak-icon span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid #6b4f2a; color: #6b4f2a; font-size: 11px; font-weight: 900; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
 .peak-icon span.done { background: #2f8f4e; border-color: #fff; color: #fff; }
+
+/* ---------- Android app ---------- */
+body:not(.native-app) .native-only { display: none !important; }
+.upd-banner { position: fixed; left: 10px; right: 10px; bottom: calc(var(--safe-bottom) + 12px); z-index: 1450;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #1f3d2b; color: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 3px 14px rgba(0,0,0,0.4); }
+.upd-banner span { flex: 1 1 100%; font-weight: 600; }
+#healthView .wp-info .btn.wide { margin-top: 4px; }

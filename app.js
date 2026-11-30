@@ -111,6 +111,14 @@
   }
 
   function startWatching() {
+    if (HD.Native.available) {                               // Android app: native GPS (works in the background)
+      following = true;
+      watchId = 'native';
+      HD.Native.startLocation(onPosition, onError).catch((e) => { watchId = null; setBtnState(); toast('GPS error: ' + e.message); });
+      setBtnState();
+      toast('Finding you…', 2000);
+      return;
+    }
     if (!('geolocation' in navigator)) { toast('This browser has no GPS access.'); return; }
     if (!window.isSecureContext) { toast('Location needs an https:// address (GitHub Pages is fine).', 6000); return; }
     following = true;
@@ -122,7 +130,8 @@
   }
 
   function stopWatching() {
-    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    if (watchId === 'native') HD.Native.stopLocation();
+    else if (watchId !== null) navigator.geolocation.clearWatch(watchId);
     watchId = null;
     following = false;
     setBtnState();
@@ -282,6 +291,7 @@
     if (saved) {
       toast(`Saved “${saved.name}” — ${(saved.stats.distM / M_PER_MI).toFixed(2)} mi`, 4000);
       setTimeout(() => HD.Goals.scanHikes([saved]), 4500);          // did this hike bag a summit?
+      HD.Native.hcWriteHike(saved);                                  // Android app: distance → Health Connect
       location.hash = '#/hike/' + encodeURIComponent(saved.id);   // show the hike's detail page
     }
   }
@@ -315,6 +325,18 @@
       danger: dangerDiscard()
     });
   }).catch((e) => console.warn('Recovery check failed', e));
+
+  // ---------- Android app extras ----------
+  HD.Native.init({ toast });
+  if (HD.Native.available) {
+    // Keep GPS running with the screen off while recording or sharing (Android shows a notification)
+    setInterval(() => {
+      const rec = recorder.state === 'recording';
+      const shr = HD.Live && HD.Live.sharing;
+      HD.Native.setBackground(rec ? { title: 'HikeDex is recording', message: 'Recording your hike — GPS stays on with the screen off' }
+        : shr ? { title: 'HikeDex is sharing your location', message: `Sharing with ${HD.Group.current ? HD.Group.current.name : 'your group'}` } : null);
+    }, 3000);
+  }
 
   // ---------- Weather (Phase 3.1) ----------
   HD.Weather.init({ toast, getCenter: () => map.getCenter() });
@@ -417,6 +439,8 @@
     } else if (h === '#/group' || h.startsWith('#/join/')) {
       HD.History.hideAll(); HD.Waypoints.hidePlaces();
       HD.Group.show(h.startsWith('#/join/') ? decodeURIComponent(h.slice(7)) : '');
+    } else if (h === '#/health') {
+      HD.History.hideAll(); HD.Waypoints.hidePlaces(); HD.Native.showHealth();
     } else if (h === '#/goals') {
       HD.History.hideAll(); HD.Waypoints.hidePlaces(); HD.Goals.show();
     } else if (h === '#/trails') {
@@ -436,6 +460,7 @@
     if (h !== '#/weather') HD.Weather.hide();
     if (h !== '#/trails') HD.Trails.hide();
     if (h !== '#/goals') HD.Goals.hide();
+    if (h !== '#/health') HD.Native.hideHealth();
   }
   window.addEventListener('hashchange', route);
   route();

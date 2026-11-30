@@ -126,6 +126,8 @@ HD.Chat = (() => {
     if (p.from !== HD.Live.me) {
       bumpUnread();
       const st = p.kind === 'status' && STATUSES[p.body.status];
+      if (HD.Native) HD.Native.notify(st && st.urgent ? `🆘 ${p.name} needs help` : p.name,
+        st ? `${st.icon} ${st.text}` : HD.Share.summary(p), { urgent: !!(st && st.urgent) });
       if (st && st.urgent) showHelp(p);
       else if (!open) toast(`${p.name}: ${st ? st.icon + ' ' + st.text : HD.Share.summary(p)}`, 4000);
     }

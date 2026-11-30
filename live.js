@@ -38,6 +38,7 @@ HD.Live = (() => {
   // ---------- Keep screen on while sharing (Chrome stops GPS when the screen goes off) ----------
   let wake = null;
   async function grabWake() {
+    if (HD.Native && HD.Native.available) return;          // Android app: background location instead
     if (!sharing || !('wakeLock' in navigator) || document.visibilityState !== 'visible' || wake) return;
     try { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } catch { /* battery saver */ }
   }

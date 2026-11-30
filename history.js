@@ -279,6 +279,12 @@ HD.History = (() => {
       prev = p;
       if (p.hr != null && p.hr > 30) { xs.push(d / M_PER_MI); ys.push(p.hr); }
     }
+    let unit = 'mi';
+    if (ys.length < 10 && Array.isArray(current.hike.hrSamples) && current.hike.hrSamples.length >= 10) {   // from Health Connect
+      const t0 = current.hike.hrSamples[0].t;
+      for (const s of current.hike.hrSamples) { xs.push((s.t - t0) / 60000); ys.push(s.bpm); }
+      unit = 'min';
+    }
     $('hrWrap').classList.toggle('hidden', ys.length < 10);
     if (ys.length < 10) return;
     const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
@@ -290,7 +296,7 @@ HD.History = (() => {
     c.font = '11px -apple-system, Roboto, sans-serif'; c.fillStyle = '#777'; c.strokeStyle = 'rgba(0,0,0,0.08)';
     c.textAlign = 'right'; c.textBaseline = 'middle';
     for (let i = 0; i <= 2; i++) { const v = yMin + (yMax - yMin) * i / 2, y = Y(v); c.beginPath(); c.moveTo(L0, y); c.lineTo(W - R0, y); c.stroke(); c.fillText(Math.round(v), L0 - 6, y); }
-    c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText(xMax.toFixed(xMax < 2 ? 2 : 1) + ' mi', W - R0, H - B0 + 5);
+    c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText(unit === 'mi' ? xMax.toFixed(xMax < 2 ? 2 : 1) + ' mi' : Math.round(xMax) + ' min', W - R0, H - B0 + 5);
     c.textAlign = 'left'; c.fillText('bpm', 2, 0);
     // light smoothing so the line is readable
     c.beginPath(); c.strokeStyle = '#e03131'; c.lineWidth = 1.6;
