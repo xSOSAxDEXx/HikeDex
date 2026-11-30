@@ -61,7 +61,7 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 2. On the repo page click **Add file → Upload files**.
 3. Pick **all the files** in this folder (unzip first), then **Commit changes**.
 4. **Settings → Pages**. Set Source = **Deploy from a branch**, Branch = **main**, folder = **/ (root)**, then **Save**.
-5. Wait 1–2 minutes. Your app is at **https://xsosaxdex.github.io/HikeDex/** (use the same capital letters).
+5. Wait 1–2 minutes. Your app is at **https://xsosaxdexx.github.io/HikeDex/** (use the same capital letters).
 
 ### Updating to a new version
 1. **Add file → Upload files**, pick all the files again, **Commit changes**. Files with the same name are replaced.
