@@ -52,6 +52,14 @@ create table if not exists public.last_locations (
   primary key (group_id, user_id)
 );
 
+-- ---------- Table access for signed-in users ----------
+-- (Row Level Security below still decides WHICH rows each person can touch.)
+grant select                          on public.groups         to authenticated;
+grant select, update, delete          on public.members        to authenticated;
+grant select, insert                  on public.messages       to authenticated;
+grant select, insert, update, delete  on public.last_locations to authenticated;
+revoke all on public.groups, public.members, public.messages, public.last_locations from anon;
+
 -- ---------- Helper: am I in this group? ----------
 create or replace function public.is_member(gid uuid)
 returns boolean language sql stable security definer set search_path = public as $$

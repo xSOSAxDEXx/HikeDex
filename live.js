@@ -24,7 +24,7 @@ HD.Live = (() => {
 
   let opts = {};               // { map, layersControl, toast, getMyPos, startGps }
   let layer = null;
-  let channel = null, channelGroupId = null, ready = false;
+  let channel = null, channelGroupId = null, ready = false, retryTimer = null, retries = 0;
   let me = null;               // my user id
   let sharing = false;
   let lastSent = null;         // { lat, lng, t }
@@ -59,17 +59,29 @@ HD.Live = (() => {
     channel = c.channel('group:' + g.id, { config: { private: true, broadcast: { self: false } } });
     channel.on('broadcast', { event: 'loc' }, ({ payload }) => receive(payload));
     channel.on('broadcast', { event: 'loc-off' }, ({ payload }) => removeMate(payload && payload.from));
-    channel.subscribe((status) => {
+    channel.subscribe((status, err) => {
       ready = status === 'SUBSCRIBED';
+      if (ready) retries = 0;
       updateUi();
       if (ready && sharing && latestFix) send(true);
+      // Connection refused or dropped (e.g. weak signal, or Supabase still warming up): try again with growing pauses
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || (status === 'CLOSED' && channel)) {
+        if (err) console.warn('live channel', status, err.message || err);
+        scheduleRetry();
+      }
     });
     loadLatest();
   }
+  function scheduleRetry() {
+    if (retryTimer) return;
+    const delay = Math.min(60000, 3000 * 2 ** retries++);   // 3 s, 6 s, 12 s … up to 1 min
+    retryTimer = setTimeout(() => { retryTimer = null; disconnect(); connect(); }, delay);
+  }
   function disconnect() {
     ready = false;
-    if (channel) { try { HD.Group._client().removeChannel(channel); } catch { /* ignore */ } }
-    channel = null; channelGroupId = null;
+    const ch = channel;
+    channel = null; channelGroupId = null;                    // cleared first so the CLOSED event doesn't trigger a retry
+    if (ch) { try { HD.Group._client().removeChannel(ch); } catch { /* ignore */ } }
   }
 
   // Positions saved on the server (for people who were sharing before we opened the app)
