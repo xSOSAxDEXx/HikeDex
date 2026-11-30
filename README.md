@@ -13,7 +13,9 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 | 4 | Waypoints with notes/photos | ✅ Built |
 | 5 | GPX import/export | ✅ Built |
 | 6 | Offline map download for an area | ✅ Built |
-| P2 | Group features (needs a backend) | ⏳ Next (plan + backend choice first) |
+| P2.1 | Groups: create / join by invite code or link (Supabase) | ✅ Built |
+| P2.2 | Live group locations on the map (on/off switch) | ⏳ Next |
+| P2.3–5 | Chat & quick statuses, shared routes, safety alerts | — |
 
 ## Features
 
@@ -90,6 +92,15 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
 - **Dashed blue outlines** on the map show your saved areas (layers menu → *Offline areas* to hide them)
 - **No signal?** If you're inside a saved area while on another map layer, the app switches to your saved USGS map automatically
 
+### Group hiking — Phase 2
+**Backend:** Supabase, free plan, project `HikeDex` (us-east-2). The database setup is in `supabase/setup.sql` (also saved as a snippet in the Supabase SQL Editor); the public connection settings are in `config.js`.
+- **Hybrid design:** every group message is a small packet (`id, groupId, from, ts, kind, body`). Today packets travel through Supabase; later a **Meshtastic** LoRa radio can be added as a second route for no-signal areas, without changing the rest of the app
+- **Step 1 (built):** **👥** button → enter your name → **Create** a group (you get a 6-character invite code) or **Join** with a code. **Share invite link** opens Android's share menu with a link like `…/HikeDex/#/join/K7P2QX`. You'll see the member list, and can change your name or **Leave group** (tap twice; the group is deleted when its last member leaves). The 👥 button turns green while you're in a group
+- **Sign-in is invisible:** each phone gets a private anonymous account. No email or password
+- **Security:** Row Level Security, so only members can see a group, its messages and locations; live channels are private to members (tested locally and on the live server)
+- **Keeping the free server awake:** a GitHub Action (`.github/workflows/keep-supabase-awake.yml`) pings it every 3 days, because free Supabase projects pause after a week of inactivity. You can also run it by hand: GitHub repo → **Actions** → *Keep Supabase awake* → **Run workflow**
+- **Data kept on the server:** only each member's latest location (deleted 24 h after it stops updating) and messages for 7 days
+
 ## Files (all in the repo root)
 | File | What it is |
 |------|-----------|
@@ -101,6 +112,9 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
 | `waypoints.js` | Waypoints: map icons, editor, photos, Places list |
 | `gpx.js` | GPX export (one hike / everything) and import (tracks, routes, waypoints) |
 | `offline.js` | Offline maps: USGS layers, area/route downloads, progress, manager, auto-switch |
+| `group.js` | Group hiking: sign-in, create/join/leave, invite links, members |
+| `config.js` | Supabase project address + public (publishable) key |
+| `supabase/setup.sql` | Database tables, security rules and server functions (run once in Supabase) |
 | `stats.js` | Distance, moving time, pace, elevation math and GPS clean-up |
 | `db.js` | On-phone storage for hikes, GPS points, waypoints, photos and offline-area info |
 | `sw.js` | Service worker: saves app files and map tiles for offline use |
