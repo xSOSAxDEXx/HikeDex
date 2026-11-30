@@ -83,13 +83,14 @@
       meAcc.setLatLng(ll).setRadius(accuracy);
     }
 
-    if (following) {
+    if (following && !HD.Nav.active) {
       map.setView(ll, firstFix ? Math.max(map.getZoom(), 15) : map.getZoom(), { animate: !firstFix });
     }
 
     if (recorder.state === 'idle') $('readout').classList.remove('hidden');
     updateGpsChip(accuracy);
     recorder.handlePosition(p);
+    HD.Nav.onPosition(p);
     HD.Live.onPosition(p);
     HD.Safety.onMyPosition(p);
     $('accVal').textContent = `± ${Math.round(accuracy * FT_PER_M)} ft`;
@@ -146,7 +147,7 @@
   });
 
   // Dragging the map stops auto-follow (tap the button to resume)
-  map.on('dragstart', () => { if (following) { following = false; setBtnState(); } });
+  map.on('dragstart', () => { if (following && !HD.Nav.active) { following = false; setBtnState(); } });
 
   // Tap position to copy it
   $('posVal').addEventListener('click', async () => {
@@ -227,29 +228,36 @@
     $('pauseBtn').textContent = paused ? 'Resume' : 'Pause';
     track.setLatLngs(recorder.segments);
     renderStats();
+    $('tabHike').classList.toggle('rec-on', active);
+    HD.Nav && HD.Nav.onRecorderChange && navReady && HD.Nav.onRecorderChange();
+    renderPill();
+  }
+  let navReady = false;
+  function renderPill() {
+    const active = recorder.state !== 'idle';
+    $('navPill').classList.toggle('hidden', !active);
+    if (active) $('navPillText').textContent = `${recorder.state === 'paused' ? '❚❚ Paused' : '● Recording'} · ${(recorder.stats.distM / M_PER_MI).toFixed(2)} mi · ${fmtDur(recorder.elapsedMs(), false)}`;
   }
 
-  setInterval(() => { if (recorder.state !== 'idle') renderStats(); }, 1000);
+  setInterval(() => { if (recorder.state !== 'idle') { renderStats(); renderPill(); } }, 1000);
 
   async function startRecording() {
     if (watchId === null) startWatching();
     if (watchId === null) return; // no GPS available
     following = true; setBtnState();
     await recorder.start();
-    toast('Recording started. Keep the app open — the screen will stay on.', 4000);
+    toast(HD.Native.available ? 'Recording started — GPS keeps going with the screen off.' : 'Recording started. Keep the app open — the screen will stay on.', 4000);
   }
 
-  $('recBtn').addEventListener('click', () => {
-    if (recorder.state === 'idle') startRecording();
-    else openFinishDialog();
-  });
-  $('pauseBtn').addEventListener('click', async () => {
+  $('recBtn').addEventListener('click', () => { location.hash = '#/go'; });
+  async function pauseResume() {
     if (recorder.state === 'recording') await recorder.pause();
     else {
       if (watchId === null) startWatching();
       await recorder.resume();
     }
-  });
+  }
+  $('pauseBtn').addEventListener('click', pauseResume);
   $('stopBtn').addEventListener('click', openFinishDialog);
 
   // --- Dialog helpers ---
@@ -281,6 +289,7 @@
       onClick: async () => {
         if (!discardArmed) { discardArmed = true; $('mDanger').textContent = 'Tap again to delete this hike'; return; }
         await recorder.discard(); hideModal(); toast('Hike discarded');
+        if (location.hash.startsWith('#/go')) history.back();
       }
     };
   }
@@ -292,7 +301,9 @@
       toast(`Saved “${saved.name}” — ${(saved.stats.distM / M_PER_MI).toFixed(2)} mi`, 4000);
       setTimeout(() => HD.Goals.scanHikes([saved]), 4500);          // did this hike bag a summit?
       HD.Native.hcWriteHike(saved);                                  // Android app: distance → Health Connect
-      location.hash = '#/hike/' + encodeURIComponent(saved.id);   // show the hike's detail page
+      // Show the hike's detail page (replacing the GPS screen, so Back doesn't reopen it)
+      if (location.hash.startsWith('#/go')) location.replace('#/hike/' + encodeURIComponent(saved.id));
+      else location.hash = '#/hike/' + encodeURIComponent(saved.id);
     }
   }
 
@@ -320,7 +331,7 @@
       title: 'Unfinished hike found',
       summary: `Started ${when}. ${summaryText()}`,
       showName: true,
-      primary: { label: 'Resume recording', onClick: async () => { hideModal(); if (watchId === null) startWatching(); await recorder.resume(); } },
+      primary: { label: 'Resume recording', onClick: async () => { hideModal(); if (watchId === null) startWatching(); await recorder.resume(); location.hash = '#/go'; } },
       secondary: { label: 'Save it now', onClick: saveFromDialog },
       danger: dangerDiscard()
     });
@@ -364,7 +375,7 @@
     getMyPos: () => lastPos ? { lat: lastPos.coords.latitude, lng: lastPos.coords.longitude } : null,
     onShowOnMap: (ll) => {
       following = false; setBtnState();
-      location.hash = '#/';
+      location.hash = '#/explore';
       setTimeout(() => map.setView(ll, Math.max(map.getZoom(), 16)), 50);
     }
   });
@@ -384,7 +395,7 @@
   $('markBtn').addEventListener('click', markHere);
   $('recMarkBtn').addEventListener('click', markHere);
   // Press and hold on the map = drop a pin at that spot
-  map.on('contextmenu', (e) => HD.Waypoints.create({ lat: e.latlng.lat, lng: e.latlng.lng }));
+  map.on('contextmenu', (e) => !HD.Nav.active && HD.Waypoints.create({ lat: e.latlng.lat, lng: e.latlng.lng }));
   $('placesBack').addEventListener('click', () => history.back());
   // Hikes / Places tabs swap screens without stacking up back-button steps
   document.querySelectorAll('[data-tab]').forEach((a) => a.addEventListener('click', (e) => {
@@ -422,16 +433,63 @@
     startGps: () => { if (watchId === null) startWatching(); }
   });
   HD.Safety.init({ map, toast });                                  // Phase 2: safety alerts
+
+  // ---------- Home (hiker profile) + Active hike GPS screen ----------
+  HD.Home.init({ toast, getRecorder: () => recorder });
+  const navInit = HD.Nav.init({
+    map, toast, recorder, track,
+    getPos: () => lastPos ? { lat: lastPos.coords.latitude, lng: lastPos.coords.longitude, alt: lastPos.coords.altitude, acc: lastPos.coords.accuracy } : null,
+    ensureGps: () => { if (watchId === null) startWatching(); },
+    start: async () => { await startRecording(); return recorder.state !== 'idle'; },
+    pauseResume, finish: openFinishDialog, mark: markHere
+  }).then(() => { navReady = true; }).catch((e) => console.warn('Nav init', e));
   if (location.hash && location.hash !== '#') {
     // Opened straight to a sub-screen: put the map underneath it in the back-button history
     const h = location.hash;
     history.replaceState(null, '', location.pathname + location.search);
     history.pushState(null, '', h);
   }
+  // ---------- Bottom tab bar ----------
+  const TOP = ['#/explore', '#/hikes', '#/places', '#/goals', '#/group'];
+  let tabFromHome = false;                     // was the current tab opened (pushed) from Home?
+  const isHome = (h) => !h || h === '#' || h === '#/';
+  document.querySelectorAll('#tabBar a').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const to = a.getAttribute('href'), h = location.hash;
+    if (to === h) { if (isHome(to)) HD.Home.show(); return; }
+    if (isHome(to)) {
+      if (TOP.includes(h) && tabFromHome) history.back(); else location.hash = '#/';
+      return;
+    }
+    if (TOP.includes(h) && to !== '#/go') location.replace(to);   // switching tabs doesn't pile up Back steps
+    else { tabFromHome = isHome(h); location.hash = to; }
+  }));
+  function syncTabs(h) {
+    const which = isHome(h) ? 'home'
+      : (h === '#/explore' || h === '#/trails' || h === '#/weather' || h === '#/offline') ? 'explore'
+      : h.startsWith('#/go') ? 'go'
+      : (h === '#/hikes' || h === '#/places' || h === '#/goals' || h.startsWith('#/hike/') || h === '#/health') ? 'log'
+      : (h === '#/group' || h.startsWith('#/join/') || h === '#/chat') ? 'group' : '';
+    document.querySelectorAll('#tabBar a').forEach((a) => a.classList.toggle('on', a.dataset.nav === which));
+    const hideTabs = h.startsWith('#/go') || h === '#/chat' || h.startsWith('#/wp/');
+    $('tabBar').classList.toggle('hidden', hideTabs);
+    document.body.classList.toggle('has-tabs', !hideTabs);
+    document.body.classList.toggle('explore', h === '#/explore');
+  }
+
   async function route() {
     const h = location.hash;
+    syncTabs(h);
     if (!h.startsWith('#/wp/')) await HD.Waypoints.closeEditor();   // saves any waypoint changes
-    if (h.startsWith('#/wp/')) {
+    if (isHome(h)) HD.Home.show(); else if (!h.startsWith('#/wp/')) HD.Home.hide();
+    if (h.startsWith('#/go')) {
+      await navInit;
+      HD.History.hideAll(); HD.Waypoints.hidePlaces();
+      HD.Nav.show(h.length > 5 ? decodeURIComponent(h.slice(5)) : '');
+    } else HD.Nav.hide();
+    if (h.startsWith('#/go')) {
+      /* handled above */
+    } else if (h.startsWith('#/wp/')) {
       HD.Waypoints.showEditor(decodeURIComponent(h.slice(5)));      // opens on top of whatever screen is under it
     } else if (h.startsWith('#/hike/')) {
       HD.Waypoints.hidePlaces(); HD.History.showDetail(decodeURIComponent(h.slice(7)));

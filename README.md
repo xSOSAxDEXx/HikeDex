@@ -22,10 +22,32 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 | P3.2 | Trail search & place search (OpenStreetMap) | ✅ Built |
 | P3.3 | Yearly goals, badges, NH 48 peak-bagging | ✅ Built |
 | P3.4 | Garmin FIT import with heart rate | ✅ Built |
+| UX | **Home profile + tab bar; Active hike GPS screen** (route following, trail names, junctions, heading-up map) | ✅ Built |
 | App | **Android app** (Capacitor): screen-off GPS, notifications, Health Connect, full backup/restore | ✅ Built (needs signing secrets once) |
 | Later | Push notifications when the app is fully closed · Meshtastic radio route · more peak lists · Play Store | Ideas |
 
 ## Features
+
+### App layout: Home · Explore · ▶ Hike · Log · Group
+The app opens on **Home**, your hiker profile, with a tab bar along the bottom:
+- **🏠 Home**: your name (tap to change), this year's miles / feet climbed / hikes / moving time, goal bars, recent hikes, NH 48 progress and latest badges, your group, and all-time totals. Big **▶ Start a hike** and **🗺 Explore map** buttons. A red banner shows when a hike is in progress.
+- **🗺 Explore**: the map with all its tools (trail search, weather, offline maps, waypoints, layers, legend). While recording, a black pill at the bottom says **Open GPS ›**.
+- **▶ Hike** (the big middle button): the **Active hike** GPS screen. It turns red and pulses while you're recording.
+- **📒 Log**: hikes, places, goals.
+- **👥 Group**: your group, sharing, chat.
+
+### Active hike (GPS screen)
+1. Tap **▶**. Pick **Just record**, a **saved route**, or a **past hike** to follow, then **Start**. You can also tap **▶ Follow this route on a hike** on any hike's page.
+2. While you still have signal, HikeDex saves the OpenStreetMap trail lines for the area (the route plus a ⅓-mile margin, or about 2½ miles around you). After that, trail names work with no signal.
+3. On the screen:
+   - **You're on: Blue Trail** (and a route it's part of, such as "Appalachian Trail"). It says "Not on a mapped trail" when you're away from every mapped path.
+   - **Junction in 0.2 mi: ↑ Blue Trail ↗ Red Trail**. Arrows show which way each trail leaves the junction compared with the way you're walking. The trail you're on is shaded green.
+   - **Route progress**: miles done and total, %, miles left, feet still to climb, ETA. The ETA uses your own moving pace after 15 minutes; before that it uses "book time" (2 mph plus 30 min per 1,000 ft).
+   - **Off route** (red, with a buzz): shows when you're more than ~150 ft from the route for 3 GPS readings. The arrow points back to the route.
+   - **Mini elevation profile** with a blue "you are here" dot; the climbed part is shaded.
+   - Big stats (miles, moving time, gain, elevation) and big **Pause / Mark / Finish** buttons.
+   - **Compass button** (top right): **Heading up** turns the map so the way you face is up, with you low on the screen to see more ahead. **North up** keeps north at the top with a heading arrow; there you can drag the map, then tap **◎ Re-center**.
+4. **‹** (top left) leaves the GPS screen; recording keeps going.
 
 ### Map legend
 **ⓘ Legend** (top right of the map) explains every line and marker: HikeDex's own (your track in red, trail search results in orange, shared group routes as purple dashes, offline areas as blue dashed outlines, waypoints, NH 48 peaks, group members, meeting point) plus the symbols of the base map you're on (USGS Topo: contours with labels in feet, dashed trails, roads, streams, marsh, boundaries; OpenTopoMap contours are in meters). It updates when you switch map layers.
@@ -186,7 +208,9 @@ Hikes → **💾 Back up everything** saves one `.json` file with all hikes + GP
 |------|-----------|
 | `index.html` | The page layout |
 | `styles.css` | Look and layout |
-| `app.js` | Map, GPS and screen logic |
+| `app.js` | Map, GPS, tab bar and screen logic |
+| `home.js` | Home: hiker profile screen |
+| `nav.js` | Active hike GPS screen: route following, trail names and junctions, heading-up map |
 | `recorder.js` | Start/pause/finish, crash recovery, keep-screen-on |
 | `history.js` | Hike list, detail page, elevation chart, Fix elevation, rename/delete, legend |
 | `waypoints.js` | Waypoints: map icons, editor, photos, Places list |
@@ -225,6 +249,14 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v22`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
 
 ## Testing on Android
+
+### Home + Active hike (GPS screen)
+1. Open the app. It should open on **Home**. Tap your name to set it.
+2. Tap each bottom tab: Explore shows the map, Log shows hikes, Group shows your group. Phone **Back** from any tab returns to Home.
+3. At home with signal: tap **▶**, choose **Just record**, then **Start**. Within ~10 seconds a toast should say trail names were saved. Walk on a nearby path or sidewalk trail; the top box should show its name (or "Not on a mapped trail").
+4. Tap the **compass button**: the map should turn as you turn your body (Heading up) and stay north-up after another tap.
+5. On a real trail: pick a saved route (save one from 🔎 trail search in Explore first), start, and check the **Junction** box and the progress line. Step about 200 ft off the route and the red **Off route** box should appear within a few readings.
+6. Tap **‹**: Home shows the red "Hike in progress" banner, and Explore shows the **Open GPS ›** pill. **Finish** opens the saved hike's page.
 
 ### Step 1: map
 1. Open the URL in **Chrome** → tap the locate button → **Allow**. A blue dot appears with an accuracy circle.
@@ -316,7 +348,10 @@ Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–
 - The press-and-hold menu may differ on some Android browsers other than Chrome.
 - **Import picker shows all files**, not only .gpx, on purpose: Android often greys out .gpx files when a picker is restricted to them. Non-GPX files are rejected with a message.
 - Imported elevation gain is computed by HikeDex (3 m dead-band), so it can differ a little from what Garmin or Gaia show for the same track.
-- Following a planned route on the main map while hiking is not built yet; it's a candidate for later.
+- **Trail names come from OpenStreetMap** volunteers. Most well-known trails are mapped, but some side paths have no name ("Unnamed path") or are missing. A junction only shows where the mapped lines actually connect.
+- **Heading up needs the phone's compass.** Hold the phone fairly flat. Near metal or in a car it can point wrong. Without a compass reading, HikeDex uses the direction you've been walking, so the map turns only once you're moving.
+- **In Heading-up mode the map can't be dragged** (pinch zoom still works). Switch to North up to look around.
+- The off-route buzz only works while the screen is on. With the screen off you won't feel it.
 - **Group alerts only arrive while HikeDex is open** (any screen). Notifications when the app is closed need push notifications, a later upgrade.
 - **Offline maps are US only** (USGS). Worldwide offline maps would need vector maps (e.g. Protomaps + MapLibre) or a paid map service: a possible later project.
 - **Keep the app open while an offline download runs**; it pauses if you leave. Resume continues where it stopped.

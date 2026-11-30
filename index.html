@@ -117,6 +117,105 @@
     </div>
   </section>
 
+
+  <!-- Explore: recording pill (tap to open the GPS screen) -->
+  <a id="navPill" class="nav-pill hidden" href="#/go"><span id="navPillText">● Recording</span><b>Open GPS ›</b></a>
+
+  <!-- Active hike: GPS screen -->
+  <section id="navHud" class="nav-hud hidden" aria-label="Active hike">
+    <div class="nav-top">
+      <button id="navExit" class="nav-round" aria-label="Leave GPS screen">‹</button>
+      <div class="nav-on">
+        <span id="navOnLabel" class="nav-on-label">You’re on</span>
+        <span id="navOnName" class="nav-on-name"></span>
+        <span id="navOnAlso" class="nav-on-also"></span>
+      </div>
+      <button id="navFacingBtn" class="nav-round nav-compass" aria-label="Switch north-up / heading-up">
+        <span id="navNeedle" class="nav-needle">▲<small>N</small></span><span id="navFacingLbl" class="nav-facing-lbl">Heading up</span>
+      </button>
+    </div>
+    <div id="navJunction" class="nav-junction hidden"></div>
+    <div id="navOff" class="nav-off hidden"><span id="navOffArrow" class="nav-off-arrow">⬆</span><span id="navOffText">Off route</span></div>
+    <button id="navRecenter" class="nav-recenter hidden">◎ Re-center</button>
+    <div class="nav-bottom">
+      <div id="navProg" class="nav-prog hidden">
+        <div class="nav-prog-head"><b id="navProgName"></b><span id="navProgDone"></span></div>
+        <div class="goal-bar"><span id="navProgBar" style="width:0%"></span></div>
+        <span id="navProgLeft" class="nav-prog-left"></span>
+      </div>
+      <div class="nav-profile hidden"><canvas id="navProfile"></canvas><span id="navProfHi" class="nav-prof-hi"></span><span id="navProfLo" class="nav-prof-lo"></span></div>
+      <div class="nav-status-row"><span id="navStatus" class="nav-status">● Recording</span></div>
+      <div class="nav-stats">
+        <div><b id="nDist">0.00</b><span>Miles</span></div>
+        <div><b id="nMoving">0:00:00</b><span>Moving</span></div>
+        <div><b id="nGain">0</b><span>↑ Gain ft</span></div>
+        <div><b id="nEle">–</b><span>Elev ft</span></div>
+      </div>
+      <div class="nav-acts">
+        <button id="navPause" class="btn nav-big">❚❚ Pause</button>
+        <button id="navMark" class="btn nav-big">📍 Mark</button>
+        <button id="navFinish" class="btn danger nav-big">■ Finish</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Active hike: start sheet -->
+  <div id="navSheet" class="nav-sheet hidden">
+    <div class="nav-sheet-card">
+      <h2>Start a hike</h2>
+      <div id="navSheetList" class="nav-sheet-list"></div>
+      <div id="navSheetInfo" class="nav-sheet-info"></div>
+      <div class="nav-trail-row"><span id="navTrailStatus" class="dlabel"></span><button id="navLoadTrails" class="link-btn">Load now</button></div>
+      <div class="nav-sheet-acts">
+        <button id="navCancel" class="btn">Cancel</button>
+        <button id="navGo" class="btn primary">▶ Start</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Home: hiker profile -->
+  <section id="homeView" class="view home-view hidden" aria-label="Home">
+    <div class="home-head">
+      <button id="homeAvatar" class="home-avatar" aria-label="Edit name">H</button>
+      <div class="home-who">
+        <button id="homeName" class="home-name">Add your name</button>
+        <span id="homeSince" class="dlabel"></span>
+      </div>
+      <span class="brand-sm">⛰ HikeDex</span>
+    </div>
+    <a id="homeLive" class="home-live hidden" href="#/go"><span id="homeLiveText">● Hike in progress</span><b>Open GPS ›</b></a>
+    <div class="home-cta">
+      <a class="btn primary home-start" href="#/go">▶ Start a hike</a>
+      <a class="btn home-explore" href="#/explore">🗺 Explore map</a>
+    </div>
+    <div class="card">
+      <h2 class="card-h">This year · <span id="homeYear"></span></h2>
+      <div id="homeStats" class="home-stats"></div>
+      <div id="homeGoals"></div>
+      <a class="link-btn" href="#/goals">Goals &amp; badges ›</a>
+    </div>
+    <div class="card">
+      <h2 class="card-h">Recent hikes</h2>
+      <ul id="homeRecent" class="hike-list"></ul>
+      <a class="link-btn" href="#/hikes">All hikes ›</a>
+    </div>
+    <div class="card">
+      <div id="homePeaks"></div>
+      <div id="homeBadges" class="home-badges"></div>
+    </div>
+    <div id="homeGroup" class="card"></div>
+    <p id="homeAllTime" class="dlabel home-all"></p>
+  </section>
+
+  <!-- Bottom tab bar -->
+  <nav id="tabBar" class="tabbar" aria-label="Main">
+    <a href="#/" data-nav="home"><span>🏠</span>Home</a>
+    <a href="#/explore" data-nav="explore"><span>🗺</span>Explore</a>
+    <a href="#/go" data-nav="go" id="tabHike" class="tab-hike"><span class="hike-circle">▶</span>Hike</a>
+    <a href="#/hikes" data-nav="log"><span>📒</span>Log</a>
+    <a href="#/group" data-nav="group"><span>👥</span>Group</a>
+  </nav>
+
   <!-- Step 3: hike list -->
   <section id="listView" class="view hidden" aria-label="My hikes">
     <div class="view-head">
@@ -174,6 +273,7 @@
       <ul id="dWpList" class="hike-list"></ul>
     </div>
 
+    <button id="followRouteBtn" class="btn wide primary">▶ Follow this route on a hike</button>
     <button id="wxHikeBtn" class="btn wide">☁️ Weather at the start</button>
     <button id="shareRouteBtn" class="btn wide group-only">📤 Share with my group</button>
     <button id="dlRouteBtn" class="btn wide">🗺 Download map around this route</button>
@@ -455,6 +555,8 @@
   <script src="goals.js"></script>
   <script src="native.js"></script>
   <script src="offline.js"></script>
+  <script src="home.js"></script>
+  <script src="nav.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

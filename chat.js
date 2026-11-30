@@ -274,7 +274,7 @@ HD.Chat = (() => {
 
   function showOnMap(lat, lng) {
     if (!isFinite(lat) || !isFinite(lng)) return;
-    location.hash = '#/';
+    location.hash = '#/explore';
     setTimeout(() => {
       opts.map.setView([lat, lng], Math.max(opts.map.getZoom(), 16));
       if (opts.onShowSpot) opts.onShowSpot([lat, lng]);

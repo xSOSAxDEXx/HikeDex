@@ -114,7 +114,7 @@ HD.Share = (() => {
     if (act === 'show-pt') HD.Chat.showOnMap(b.lat, b.lng);
     else if (act === 'show-route') {
       if (!b.pts || !b.pts.length) return;
-      location.hash = '#/';
+      location.hash = '#/explore';
       setTimeout(() => {
         if (!opts.map.hasLayer || !opts.map.hasLayer(routeLayer)) routeLayer.addTo(opts.map);
         opts.map.fitBounds(L.latLngBounds(b.pts.map((p) => [p[0], p[1]])), { padding: [30, 30] });
