@@ -394,6 +394,15 @@ HD.History = (() => {
     $('renameCancel').addEventListener('click', () => finishRename(false));
     $('renameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') finishRename(true); });
     $('deleteBtn').addEventListener('click', deleteHike);
+    $('wxHikeBtn').addEventListener('click', () => {
+      if (!current || !current.points.length) return;
+      const pts = current.points, useDem = current.hike.eleSource === 'dem' && Array.isArray(current.hike.demEle);
+      const ele = (i) => useDem ? current.hike.demEle[i] : pts[i].alt;
+      let hi = 0; for (let i = 1; i < pts.length; i++) if ((ele(i) ?? -1e9) > (ele(hi) ?? -1e9)) hi = i;
+      const climbs = ele(0) != null && ele(hi) != null && ele(hi) - ele(0) > 150;   // show summit weather if it climbs 500 ft+
+      HD.Weather.open({ name: current.hike.name, lat: pts[0].lat, lng: pts[0].lng, ele: ele(0),
+        summit: climbs ? { lat: pts[hi].lat, lng: pts[hi].lng, ele: ele(hi), name: 'High point' } : null });
+    });
     $('shareRouteBtn').addEventListener('click', () => { if (current) HD.Share.shareHike(current.hike, current.points); });
     $('dlRouteBtn').addEventListener('click', () => {
       if (current) HD.Offline.openRouteSheet(current.hike.name, current.points);

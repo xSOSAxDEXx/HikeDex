@@ -303,6 +303,7 @@ HD.Waypoints = (() => {
     $('wpShowMap').addEventListener('click', () => { if (draft && o.onShowOnMap) o.onShowOnMap([draft.wp.lat, draft.wp.lng]); });
     // Step 4: share with the group (uses what's on screen right now, including unsaved edits)
     const current = () => { if (!draft) return null; draft.wp.name = $('wpName').value.trim() || typeOf(draft.wp.type).label; draft.wp.notes = $('wpNotes').value; return draft.wp; };
+    $('wpWeather').addEventListener('click', () => { const w = current(); if (w) HD.Weather.open({ name: w.name, lat: w.lat, lng: w.lng, ele: w.alt }); });
     $('wpShare').addEventListener('click', () => { const w = current(); if (w) HD.Share.shareWaypoint(w); });
     $('wpMeet').addEventListener('click', () => { const w = current(); if (w) HD.Share.setMeet(w); });
     $('wpCoords').addEventListener('click', async () => {

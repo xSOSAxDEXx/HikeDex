@@ -65,6 +65,7 @@
     <button id="recBtn" class="fab rec" aria-label="Record a hike" title="Record a hike">
       <span class="rec-dot" aria-hidden="true"></span>
     </button>
+    <button id="wxBtn" class="fab wx" aria-label="Weather here" title="Weather for the map center">☁️</button>
     <button id="dlBtn" class="fab dl" aria-label="Download this area for offline use" title="Offline maps">⬇</button>
     <button id="markBtn" class="fab mark" aria-label="Mark a waypoint here" title="Mark a waypoint here">📍</button>
     <button id="locateBtn" class="fab" aria-label="Show my location" title="Show my location">
@@ -157,6 +158,7 @@
       <ul id="dWpList" class="hike-list"></ul>
     </div>
 
+    <button id="wxHikeBtn" class="btn wide">☁️ Weather at the start</button>
     <button id="shareRouteBtn" class="btn wide group-only">📤 Share with my group</button>
     <button id="dlRouteBtn" class="btn wide">🗺 Download map around this route</button>
     <button id="exportHikeBtn" class="btn wide">⬇ Export GPX</button>
@@ -204,6 +206,7 @@
       <button id="wpShare" class="btn">📤 Share with group</button>
       <button id="wpMeet" class="btn">🚩 Meeting point</button>
     </div>
+    <button id="wpWeather" class="btn wide">☁️ Weather here</button>
     <button id="wpShowMap" class="btn wide">Show on map</button>
     <button id="wpDelete" class="btn wide danger-text">Delete waypoint</button>
   </section>
@@ -308,6 +311,17 @@
     </div>
   </section>
 
+  <!-- Phase 3.1: weather -->
+  <section id="weatherView" class="view hidden" aria-label="Weather">
+    <div class="view-head">
+      <button id="wxBack" class="back" aria-label="Back">‹ Back</button>
+      <h1 id="wxTitle">Weather</h1>
+      <button id="wxRefresh" class="link-btn">↻ Refresh</button>
+    </div>
+    <p id="wxWhere" class="d-date"></p>
+    <div id="wxBody"></div>
+  </section>
+
   <!-- Full-screen photo viewer -->
   <div id="photoViewer" class="photo-viewer hidden">
     <img id="pvImg" alt="Waypoint photo">
@@ -355,6 +369,7 @@
   <script src="chat.js"></script>
   <script src="share.js"></script>
   <script src="safety.js"></script>
+  <script src="weather.js"></script>
   <script src="offline.js"></script>
   <script src="app.js"></script>
 </body>

@@ -315,6 +315,9 @@
     });
   }).catch((e) => console.warn('Recovery check failed', e));
 
+  // ---------- Weather (Phase 3.1) ----------
+  HD.Weather.init({ toast, getCenter: () => map.getCenter() });
+
   // ---------- Offline maps (Step 6) ----------
   HD.Offline.init({
     map, layersControl, toast,
@@ -410,6 +413,8 @@
     } else if (h === '#/group' || h.startsWith('#/join/')) {
       HD.History.hideAll(); HD.Waypoints.hidePlaces();
       HD.Group.show(h.startsWith('#/join/') ? decodeURIComponent(h.slice(7)) : '');
+    } else if (h === '#/weather') {
+      HD.History.hideAll(); HD.Waypoints.hidePlaces(); HD.Weather.show();
     } else if (h === '#/chat') {
       HD.History.hideAll(); HD.Waypoints.hidePlaces(); HD.Chat.show();
     } else if (h === '#/offline') {
@@ -420,6 +425,7 @@
     if (h !== '#/offline') HD.Offline.hideList();
     if (h !== '#/group' && !h.startsWith('#/join/')) HD.Group.hide();
     if (h !== '#/chat') HD.Chat.hide();
+    if (h !== '#/weather') HD.Weather.hide();
   }
   window.addEventListener('hashchange', route);
   route();
