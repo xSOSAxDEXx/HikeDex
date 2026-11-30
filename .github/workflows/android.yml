@@ -67,7 +67,13 @@ jobs:
             echo "::error::Signing key secrets (ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD) are missing"
             exit 1
           fi
-          echo "$KS_B64" | base64 -d > hikedex.jks
+          # Keep only valid key characters (pasting can add spaces/line breaks)
+          printf '%s' "$KS_B64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > hikedex.jks
+          echo "Key file size: $(wc -c < hikedex.jks) bytes (expected about 4300)"
+          if ! keytool -list -keystore hikedex.jks -storetype PKCS12 -storepass "$KS_PASS" > /dev/null 2>&1; then
+            echo "::error::The signing key or its password doesn't match. Re-check the two secrets (no extra text, the whole long line for ANDROID_KEYSTORE_B64)."
+            exit 1
+          fi
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
           "$BT/apksigner" sign --ks hikedex.jks --ks-pass env:KS_PASS --ks-key-alias hikedex --key-pass env:KS_PASS --out HikeDex.apk aligned.apk
