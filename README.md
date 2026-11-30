@@ -9,8 +9,8 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 |---|---------|--------|
 | 1 | Map + my location, installable, offline app shell | ✅ Built |
 | 2 | Hike recorder (GPS track, live stats, saved on device) | ✅ Built |
-| 3 | Hike history + detail page (route map, stats, elevation chart) | ⏳ Next |
-| 4 | Waypoints with notes/photos | — |
+| 3 | Hike history + detail page (route map, stats, elevation chart) | ✅ Built |
+| 4 | Waypoints with notes/photos | ⏳ Next |
 | 5 | GPX import/export | — |
 | 6 | Offline map download for an area | — |
 | P2 | Group features (needs a backend) | — |
@@ -31,7 +31,7 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 - Your route is drawn as a red line on the map
 - **Screen stays on** while recording (the "☀ Screen stays on" chip shows it's working)
 - **Crash-safe**: every point is saved on the phone as it comes in. If the app closes, crashes or the battery dies, reopening it shows **Unfinished hike found** with Resume / Save / Discard. The time it was closed counts as paused
-- Saved hikes are stored on the phone. The list for viewing them comes in Step 3
+- After you save, the app opens that hike's detail page
 
 **How the numbers are cleaned up:**
 - Readings less accurate than ±65 ft are ignored
@@ -41,6 +41,16 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 - Elevation gain/loss only counts once a climb or descent adds up to ~10 ft
 - In simulated tests on a switchback trail, distance came out within about 5% and moving time within about 10%. Elevation gain ran 0–20% high, depending on how noisy the GPS was
 
+### Hike history (Step 3)
+- **Hikes** button (top right) → list of saved hikes, newest first, with totals for **this year** and **all time** (hikes, miles, moving time, elevation gain)
+- Tap a hike → **detail page**:
+  - Route map with a green start dot and a black finish dot
+  - Stats: miles, moving time, total time, pace, average mph, GPS points, gain, loss, high and low point
+  - **Elevation chart** (feet vs. miles). Drag your finger along it and a blue dot shows that spot on the map
+  - **Fix elevation** (needs internet): looks up ground elevation along your route from Open-Meteo, a free service with no account needed. It uses Copernicus DEM GLO-90 data and recalculates gain/loss and the chart. Switch between **Ground data** and **Phone GPS** at any time; both are kept. This sends the route's coordinates to Open-Meteo, and only when you tap the button
+  - **Rename**, and **Delete hike** (tap twice to confirm)
+- The **Android back button** works: detail → list → map
+
 ## Files (all in the repo root)
 | File | What it is |
 |------|-----------|
@@ -48,6 +58,7 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 | `styles.css` | Look and layout |
 | `app.js` | Map, GPS and screen logic |
 | `recorder.js` | Start/pause/finish, crash recovery, keep-screen-on |
+| `history.js` | Hike list, detail page, elevation chart, Fix elevation, rename/delete |
 | `stats.js` | Distance, moving time, pace, elevation math and GPS clean-up |
 | `db.js` | On-phone storage for hikes and GPS points |
 | `sw.js` | Service worker: saves app files and map tiles for offline use |
@@ -64,9 +75,7 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 5. Wait 1–2 minutes. Your app is at **https://xsosaxdexx.github.io/HikeDex/** (use the same capital letters).
 
 ### Updating to a new version
-1. **Add file → Upload files**, pick all the files again, **Commit changes**. Files with the same name are replaced.
-2. Each release already bumps the version inside `sw.js`, e.g. `VERSION = 'v3'`. If you edit files yourself, raise that number.
-3. On the phone, fully close the app (swipe it away from recent apps) and reopen it. Sometimes it takes two reopens.
+Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v4`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. Sometimes it takes two reopens.
 
 ## Testing on Android
 
@@ -84,12 +93,21 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 4. **Finish**: tap **Finish**, give it a name, **Save hike**. You should get a "Saved" message.
 5. **Sanity check**: walk a route you know (a measured track lap is 0.25 mi) and compare.
 
+### Step 3: history
+1. Tap **Hikes** → your saved walk(s) should be listed, with this year's totals at the top.
+2. Tap a hike → check the route map, stats and elevation chart. Drag along the chart: the blue dot should move along the route.
+3. Tap **Fix elevation** (with signal) → gain/loss should update, and a Ground data / Phone GPS switch appears.
+4. **Rename** it, then go back: the list shows the new name.
+5. Press Android **back**: detail → list → map.
+6. Turn on Airplane mode: the list and detail pages still work. Map tiles show only for areas you've viewed before.
+
 ## Known issues / platform limits
 - **The first open must be online**, so the map library (Leaflet, from unpkg.com) and app files can be saved.
 - **Keep the app open and on screen while recording.** Chrome stops giving GPS to web apps when the screen is off or you switch apps. If you do switch away briefly, recording continues when you come back, but that stretch becomes a straight line. Real screen-off tracking needs the Android app wrapper (Capacitor, planned), which would show a "recording" notification like Strava does.
 - **Battery**: screen-on plus GPS uses roughly 10–20% per hour depending on the phone. Turn brightness down while recording.
 - **Battery Saver** mode may block the keep-screen-on feature. The ☀ chip disappears when that happens.
-- **Elevation**: some Android phones don't give elevation to web apps at all ("–" in the panel), and when they do it's rough. Step 3 will add elevation from terrain map data as a backup.
+- **Elevation**: phone GPS elevation is rough. **Fix elevation** uses 90 m ground data, which is usually better for total gain. It can slightly smooth over very steep, narrow features like cliffs or tight switchbacks.
+- **Hikes recorded before Step 3** show up in the list normally.
 - Map tiles come from free community servers (OpenStreetMap / OpenTopoMap). Normal personal use is fine. Bulk download for offline areas (Step 6) needs care with their usage rules.
 - **Location blocked?** Chrome: tap the icon left of the address → Permissions → Location → Allow. For the installed app: long-press the icon → App info → Permissions → Location.
 - **iPhone**: not a focus yet. The map works in Safari, but the recorder is untested there.

@@ -1,4 +1,4 @@
-/* HikeDex — map, my location, offline shell (Step 1) + hike recorder (Step 2)
+/* HikeDex — map, my location, offline shell (Step 1), hike recorder (Step 2), screens (Step 3)
    Plain JavaScript, no build step. */
 (function () {
   'use strict';
@@ -269,7 +269,10 @@
   async function saveFromDialog() {
     const saved = await recorder.save($('mName').value);
     hideModal();
-    if (saved) toast(`Saved “${saved.name}” — ${(saved.stats.distM / M_PER_MI).toFixed(2)} mi`, 4000);
+    if (saved) {
+      toast(`Saved “${saved.name}” — ${(saved.stats.distM / M_PER_MI).toFixed(2)} mi`, 4000);
+      location.hash = '#/hike/' + encodeURIComponent(saved.id);   // show the hike's detail page
+    }
   }
 
   async function openFinishDialog() {
@@ -301,6 +304,24 @@
       danger: dangerDiscard()
     });
   }).catch((e) => console.warn('Recovery check failed', e));
+
+  // ---------- Screens: map / hike list / hike detail (Step 3) ----------
+  // Each screen has its own address (#/hikes, #/hike/<id>) so the Android back button works.
+  HD.History.init({ toast });
+  if (location.hash && location.hash !== '#') {
+    // Opened straight to a sub-screen: put the map underneath it in the back-button history
+    const h = location.hash;
+    history.replaceState(null, '', location.pathname + location.search);
+    history.pushState(null, '', h);
+  }
+  function route() {
+    const h = location.hash;
+    if (h.startsWith('#/hike/')) HD.History.showDetail(decodeURIComponent(h.slice(7)));
+    else if (h === '#/hikes') HD.History.showList();
+    else HD.History.hideAll();
+  }
+  window.addEventListener('hashchange', route);
+  route();
 
   // ---------- Service worker (offline support) ----------
   if ('serviceWorker' in navigator) {

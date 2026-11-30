@@ -1,13 +1,13 @@
 /* HikeDex service worker — keeps the app and recently viewed map tiles available offline.
    When you change app files, bump VERSION so phones pick up the new copy. */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL_CACHE = `shell-${VERSION}`;
 const LIB_CACHE = 'libs-v1';
 const TILE_CACHE = 'tiles-v1';
 const MAX_TILES = 5000; // roughly 100–150 MB worst case
 
 const SHELL = [
-  './', './index.html', './styles.css', './app.js', './db.js', './stats.js', './recorder.js',
+  './', './index.html', './styles.css', './app.js', './db.js', './stats.js', './recorder.js', './history.js',
   './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'
 ];

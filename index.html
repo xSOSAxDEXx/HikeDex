@@ -24,7 +24,10 @@
 
   <header class="topbar">
     <span class="brand">⛰ HikeDex</span>
-    <span id="netBadge" class="badge online">Online</span>
+    <span class="top-right">
+      <span id="netBadge" class="badge online">Online</span>
+      <a id="hikesBtn" class="top-btn" href="#/hikes">Hikes</a>
+    </span>
   </header>
 
   <div class="fab-stack">
@@ -71,6 +74,45 @@
     </div>
   </section>
 
+  <!-- Step 3: hike list -->
+  <section id="listView" class="view hidden" aria-label="My hikes">
+    <div class="view-head">
+      <button id="listBack" class="back" aria-label="Back to map">‹ Map</button>
+      <h1>My hikes</h1>
+    </div>
+    <div id="totals" class="totals"></div>
+    <ul id="hikeList" class="hike-list"></ul>
+  </section>
+
+  <!-- Step 3: hike detail -->
+  <section id="detailView" class="view hidden" aria-label="Hike details">
+    <div class="view-head">
+      <button id="detailBack" class="back" aria-label="Back">‹ Hikes</button>
+      <h1 id="dName" class="d-name"></h1>
+      <div id="renameRow" class="rename-row hidden">
+        <input id="renameInput" type="text" maxlength="80" autocomplete="off">
+        <button id="renameSave" class="btn small primary">Save</button>
+        <button id="renameCancel" class="btn small">Cancel</button>
+      </div>
+      <button id="renameBtn" class="link-btn">Rename</button>
+    </div>
+    <p id="dDate" class="d-date"></p>
+    <div id="detailMap" class="detail-map"></div>
+    <div id="dStats" class="d-stats"></div>
+
+    <h2 class="d-h2">Elevation</h2>
+    <canvas id="eleChart" class="ele-chart"></canvas>
+    <p id="chartReadout" class="chart-readout"></p>
+    <div id="eleSrc" class="seg hidden">
+      <button id="srcDem">Ground data</button>
+      <button id="srcGps">Phone GPS</button>
+    </div>
+    <p id="eleNote" class="ele-note"></p>
+    <button id="fixEleBtn" class="btn wide">Fix elevation</button>
+
+    <button id="deleteBtn" class="btn wide danger-text">Delete hike</button>
+  </section>
+
   <!-- Pop-up dialog (save / recover) -->
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="sheet">
@@ -98,6 +140,7 @@
   <script src="db.js"></script>
   <script src="stats.js"></script>
   <script src="recorder.js"></script>
+  <script src="history.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

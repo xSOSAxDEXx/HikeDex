@@ -102,6 +102,20 @@ HD.Stats = (() => {
   }
 
   Stats.haversine = haversine;
+  Stats.ELE_STEP_M = ELE_STEP_M;
+
+  /** Gain and loss (m) for a list of elevations, using the same 3 m dead-band as live recording. */
+  Stats.gainLoss = function (elevations, step = ELE_STEP_M) {
+    let ref = null, gain = 0, loss = 0;
+    for (const e of elevations) {
+      if (e == null || !isFinite(e)) continue;
+      if (ref == null) { ref = e; continue; }
+      const d = e - ref;
+      if (d >= step)       { gain += d;  ref = e; }
+      else if (d <= -step) { loss += -d; ref = e; }
+    }
+    return { gainM: gain, lossM: loss };
+  };
   return Stats;
 })();
 
