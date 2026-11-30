@@ -3,13 +3,14 @@
      hikes     : one row per hike (name, times, status, summary stats)
      points    : one row per GPS point, tagged with its hike id
      waypoints : saved places (name, type, notes, location, optional hike id)
-     photos    : waypoint photos (shrunk full image + small thumbnail)    */
+     photos    : waypoint photos (shrunk full image + small thumbnail)
+     areas     : downloaded offline map areas (the tiles themselves live in Cache Storage) */
 window.HD = window.HD || {};
 
 HD.db = (() => {
   'use strict';
   const DB_NAME = 'hikedex';
-  const DB_VERSION = 2;          // v2 adds waypoints + photos
+  const DB_VERSION = 3;          // v2 adds waypoints + photos, v3 adds offline map areas
   let dbPromise = null;
 
   function open() {
@@ -28,6 +29,7 @@ HD.db = (() => {
           if (!db.objectStoreNames.contains('photos')) {
             db.createObjectStore('photos', { keyPath: 'id' }).createIndex('wpId', 'wpId');
           }
+          if (!db.objectStoreNames.contains('areas')) db.createObjectStore('areas', { keyPath: 'id' });
         };
         r.onsuccess = () => {
           const db = r.result;
@@ -102,6 +104,12 @@ HD.db = (() => {
         eachByIndex(t, 'photos', 'wpId', id, (c) => c.delete());
       });
     },
+
+    // Offline map areas
+    async putArea(a)     { return req((await store('areas', 'readwrite')).put(a)); },
+    async getArea(id)    { return req((await store('areas')).get(id)); },
+    async allAreas()     { return req((await store('areas')).getAll()); },
+    async deleteArea(id) { return req((await store('areas', 'readwrite')).delete(id)); },
 
     // Photos
     async putPhoto(p)       { return req((await store('photos', 'readwrite')).put(p)); },

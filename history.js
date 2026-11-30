@@ -394,6 +394,9 @@ HD.History = (() => {
     $('renameCancel').addEventListener('click', () => finishRename(false));
     $('renameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') finishRename(true); });
     $('deleteBtn').addEventListener('click', deleteHike);
+    $('dlRouteBtn').addEventListener('click', () => {
+      if (current) HD.Offline.openRouteSheet(current.hike.name, current.points);
+    });
     const cv = $('eleChart');
     cv.addEventListener('pointerdown', chartPointer);
     cv.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') chartPointer(e); });

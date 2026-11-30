@@ -318,3 +318,25 @@ body.recording .fab.mark { display: none; }          /* use Mark in the panel wh
 /* ---------- Step 5: GPX ---------- */
 .tool-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 .badge-route { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; background: #6a5acd; border-radius: 6px; padding: 1px 6px; vertical-align: 2px; }
+
+/* ---------- Step 6: offline maps ---------- */
+.fab.dl { font-size: 22px; font-weight: 700; color: var(--green); }
+body.recording .fab.dl { display: none; }
+.dl-sheet { position: fixed; inset: 0; z-index: 1400; display: flex; align-items: flex-end; pointer-events: none; }
+.dl-sheet .sheet { pointer-events: auto; box-shadow: 0 -4px 16px rgba(0,0,0,0.3); }
+.check { display: flex; align-items: center; gap: 8px; font-size: 16px; padding: 8px 0; }
+.check input { width: 22px; height: 22px; }
+.check .dlabel { margin-left: auto; text-transform: none; letter-spacing: 0; }
+.dl-est { font-weight: 600; margin: 8px 0 12px; }
+.dl-est.warn { color: #b8562b; }
+.dl-est.bad { color: #c0392b; }
+.dl-pill {
+  position: fixed; left: 10px; right: 10px; top: calc(var(--safe-top) + 48px); z-index: 1150;
+  display: flex; gap: 8px; align-items: center;
+  background: #fff; border-radius: 12px; padding: 8px 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+.dl-pill-main { flex: 1; min-width: 0; border: none; background: none; text-align: left; font-size: 14px; color: #222; }
+.dl-track { display: block; height: 5px; background: #e2e7e2; border-radius: 3px; margin-top: 5px; overflow: hidden; }
+.dl-bar { display: block; height: 100%; width: 0; background: var(--green-2); transition: width 0.3s; }
+.area-row { background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; flex-direction: column; gap: 2px; }
+.area-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }

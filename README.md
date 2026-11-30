@@ -12,8 +12,8 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 | 3 | Hike history + detail page (route map, stats, elevation chart) | ✅ Built |
 | 4 | Waypoints with notes/photos | ✅ Built |
 | 5 | GPX import/export | ✅ Built |
-| 6 | Offline map download for an area | ⏳ Next |
-| P2 | Group features (needs a backend) | — |
+| 6 | Offline map download for an area | ✅ Built |
+| P2 | Group features (needs a backend) | ⏳ Next (plan + backend choice first) |
 
 ## Features
 
@@ -79,6 +79,17 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
   - **Duplicates are skipped** (same start time and distance, or same waypoint name within 16 ft), so re-importing a backup is safe
   - Importing a single hike opens its page; otherwise you get a summary message
 
+### Offline maps (Step 6)
+- **New map layers:** **USGS Topo** (now the default) and **USGS Satellite** (aerial photo with contours and trails). Both are public domain, with no use restrictions, US only. OpenTopoMap and Street are still in the layers menu for online browsing, but **can't be downloaded**: OpenStreetMap's tile policy forbids offline downloading, and OpenTopoMap doesn't clearly allow it
+- **Download an area:** zoom the map to where you'll hike → tap **⬇** → a dashed outline shows what will be saved. Pick USGS Topo and/or Satellite → see the tile count and size → **Download**
+- **Download along a route:** open a hike or imported route → **🗺 Download map around this route**. It saves a strip about ½ mile wide along it
+- **Detail:** zoom 8 (region) down to zoom 16 (individual trails and contour lines). A 3×3-mile area is roughly 2–6 MB; a 5-mile route strip roughly 2 MB
+- **Limits:** warns above 300 MB, refuses above 1 GB ("zoom in to a smaller area")
+- **Progress bar** at the top with **Pause**. It downloads 4 tiles at a time and keeps the screen on. It pauses itself if the connection drops; **Resume** continues where it left off
+- **Offline maps screen** (⬇ → *Manage offline maps*): each area's name, maps, size, date and status, with **Show** (zoom to it), **Resume**, **Update** (re-download fresh tiles) and **Delete**. It also shows how much phone storage HikeDex uses
+- **Dashed blue outlines** on the map show your saved areas (layers menu → *Offline areas* to hide them)
+- **No signal?** If you're inside a saved area while on another map layer, the app switches to your saved USGS map automatically
+
 ## Files (all in the repo root)
 | File | What it is |
 |------|-----------|
@@ -89,8 +100,9 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
 | `history.js` | Hike list, detail page, elevation chart, Fix elevation, rename/delete, legend |
 | `waypoints.js` | Waypoints: map icons, editor, photos, Places list |
 | `gpx.js` | GPX export (one hike / everything) and import (tracks, routes, waypoints) |
+| `offline.js` | Offline maps: USGS layers, area/route downloads, progress, manager, auto-switch |
 | `stats.js` | Distance, moving time, pace, elevation math and GPS clean-up |
-| `db.js` | On-phone storage for hikes, GPS points, waypoints and photos |
+| `db.js` | On-phone storage for hikes, GPS points, waypoints, photos and offline-area info |
 | `sw.js` | Service worker: saves app files and map tiles for offline use |
 | `manifest.webmanifest` | Lets phones install it like an app |
 | `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | App icons |
@@ -105,7 +117,7 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 5. Wait 1–2 minutes. Your app is at **https://xsosaxdexx.github.io/HikeDex/** (use the same capital letters).
 
 ### Updating to a new version
-Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v6`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. Sometimes it takes two reopens.
+Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v7`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. Sometimes it takes two reopens.
 
 ## Testing on Android
 
@@ -144,6 +156,14 @@ Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–
 3. Download a GPX from AllTrails, Gaia or Garmin Connect → Hikes → **⬆ Import GPX** → pick it. A recorded hike shows times and stats; an AllTrails route shows with a purple **Route** tag.
 4. Import your backup file again: it should say everything was already saved.
 
+### Step 6: offline maps
+1. Reopen the app: the map should now look like a USGS topo quad (layers menu shows USGS Topo selected).
+2. Zoom to a hiking area (a few miles across) → **⬇** → **Download**. Watch the progress bar finish → "saved for offline use".
+3. **⬇ → Manage offline maps**: the area is listed as ✅ Ready offline, with its size.
+4. Open an imported route or a hike → **🗺 Download map around this route** → Download.
+5. **Real test:** turn on **Airplane mode**, close and reopen the app, and pan and zoom inside the saved area: the map should be fully there down to trail level. Outside it there will be blank spots.
+6. Switch the layer to OpenTopoMap, turn Airplane mode on, reopen: it should switch to USGS Topo on its own.
+
 ## Known issues / platform limits
 - **The first open must be online**, so the map library (Leaflet, from unpkg.com) and app files can be saved.
 - **Keep the app open and on screen while recording.** Chrome stops giving GPS to web apps when the screen is off or you switch apps. If you do switch away briefly, recording continues when you come back, but that stretch becomes a straight line. Real screen-off tracking needs the Android app wrapper (Capacitor, planned), which would show a "recording" notification like Strava does.
@@ -157,7 +177,10 @@ Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–
 - **Import picker shows all files**, not only .gpx, on purpose: Android often greys out .gpx files when a picker is restricted to them. Non-GPX files are rejected with a message.
 - Imported elevation gain is computed by HikeDex (3 m dead-band), so it can differ a little from what Garmin or Gaia show for the same track.
 - Following a planned route on the main map while hiking is not built yet; it's a candidate for later.
-- Map tiles come from free community servers (OpenStreetMap / OpenTopoMap). Normal personal use is fine. Bulk download for offline areas (Step 6) needs care with their usage rules.
+- **Offline maps are US only** (USGS). Worldwide offline maps would need vector maps (e.g. Protomaps + MapLibre) or a paid map service: a possible later project.
+- **Keep the app open while an offline download runs**; it pauses if you leave. Resume continues where it stopped.
+- **Not tested against the live USGS server from the build workspace.** If a download fails right away with "could not be reached or does not allow saving" even with good signal, report it; that would mean USGS blocks web apps from saving tiles.
+- Downloaded maps take a little storage. Android may clear app data only if the phone runs critically low; HikeDex asks Chrome to keep its data ("persistent storage").
 - **Location blocked?** Chrome: tap the icon left of the address → Permissions → Location → Allow. For the installed app: long-press the icon → App info → Permissions → Location.
 - **iPhone**: not a focus yet. The map works in Safari, but the recorder is untested there.
 

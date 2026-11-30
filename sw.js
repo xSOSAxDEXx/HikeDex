@@ -1,13 +1,13 @@
 /* HikeDex service worker — keeps the app and recently viewed map tiles available offline.
    When you change app files, bump VERSION so phones pick up the new copy. */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const SHELL_CACHE = `shell-${VERSION}`;
 const LIB_CACHE = 'libs-v1';
 const TILE_CACHE = 'tiles-v1';
 const MAX_TILES = 5000; // roughly 100–150 MB worst case
 
 const SHELL = [
-  './', './index.html', './styles.css', './app.js', './db.js', './stats.js', './recorder.js', './waypoints.js', './history.js', './gpx.js',
+  './', './index.html', './styles.css', './app.js', './db.js', './stats.js', './recorder.js', './waypoints.js', './history.js', './gpx.js', './offline.js',
   './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'
 ];
@@ -15,7 +15,7 @@ const LIBS = [
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
 ];
-const TILE_HOSTS = ['tile.opentopomap.org', 'tile.openstreetmap.org'];
+const TILE_HOSTS = ['tile.opentopomap.org', 'tile.openstreetmap.org', 'basemap.nationalmap.gov'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -30,7 +30,8 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keep = [SHELL_CACHE, LIB_CACHE, TILE_CACHE];
-    for (const key of await caches.keys()) if (!keep.includes(key)) await caches.delete(key);
+    // Never delete downloaded offline map areas ("offline-…" caches)
+    for (const key of await caches.keys()) if (!keep.includes(key) && !key.startsWith('offline-')) await caches.delete(key);
     await self.clients.claim();
   })());
 });
@@ -49,14 +50,20 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
-// Map tiles: use the saved copy if we have one, otherwise download and save it.
+// Map tiles: use a saved copy if we have one (recently viewed, or a downloaded offline area),
+// otherwise download it and keep it in the recently-viewed cache.
 async function tileCacheFirst(req) {
-  const cache = await caches.open(TILE_CACHE);
-  const hit = await cache.match(req, { ignoreVary: true });
+  const hit = await caches.match(req.url, { ignoreVary: true });   // looks in every cache, including offline areas
   if (hit) return hit;
+  const cache = await caches.open(TILE_CACHE);
   try {
-    const res = await fetch(req);
-    if (res.ok) { cache.put(req, res.clone()).then(() => trimTiles(cache)); }
+    let res;
+    try {
+      res = await fetch(new Request(req.url, { mode: 'cors', credentials: 'omit' }));  // savable copy
+    } catch {
+      res = await fetch(req);                                                            // server without CORS: show it, don't save it
+    }
+    if (res.ok) { cache.put(req.url, res.clone()).then(() => trimTiles(cache)); }
     return res;
   } catch {
     return new Response('', { status: 504, statusText: 'Offline – tile not saved' });

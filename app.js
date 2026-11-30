@@ -1,4 +1,4 @@
-/* HikeDex — map + location (Step 1), recorder (Step 2), history screens (Step 3), waypoints (Step 4)
+/* HikeDex — map + location (Step 1), recorder (Step 2), history (Step 3), waypoints (Step 4), GPX (5), offline maps (6)
    Plain JavaScript, no build step. */
 (function () {
   'use strict';
@@ -28,9 +28,15 @@
   const start = load(KEY_VIEW, DEFAULT_VIEW);
   const map = L.map('map', { zoomControl: false, maxZoom: 19 }).setView([start.lat, start.lng], start.zoom);
 
-  // crossOrigin lets the service worker store tiles efficiently for offline use.
+  // USGS maps (public domain) can be downloaded for offline use; the others are online-only.
+  // crossOrigin lets the service worker store tiles efficiently.
+  const usgs = (k) => L.tileLayer(HD.Offline.SOURCES[k].tmpl, {
+    maxNativeZoom: 16, maxZoom: 19, attribution: HD.Offline.SOURCES[k].attribution
+  });
   const baseLayers = {
-    'Topo': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+    'USGS Topo': usgs('usgsTopo'),
+    'USGS Satellite': usgs('usgsSat'),
+    'OpenTopoMap': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
       subdomains: 'abc', maxNativeZoom: 17, maxZoom: 19, crossOrigin: true,
       attribution: 'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'
     }),
@@ -39,12 +45,14 @@
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     })
   };
-  const layerName = baseLayers[load(KEY_LAYER, 'Topo')] ? load(KEY_LAYER, 'Topo') : 'Topo';
-  baseLayers[layerName].addTo(map);
+  // Step 6: USGS Topo becomes the default (once), since it's the map you can save offline
+  if (!load('hd:layerV6', false)) { save(KEY_LAYER, 'USGS Topo'); save('hd:layerV6', true); }
+  let currentLayer = baseLayers[load(KEY_LAYER, 'USGS Topo')] ? load(KEY_LAYER, 'USGS Topo') : 'USGS Topo';
+  baseLayers[currentLayer].addTo(map);
   const layersControl = L.control.layers(baseLayers, null, { position: 'topright' }).addTo(map);
   L.control.scale({ position: 'bottomleft', imperial: true, metric: true }).addTo(map);
 
-  map.on('baselayerchange', (e) => save(KEY_LAYER, e.name));
+  map.on('baselayerchange', (e) => { currentLayer = e.name; save(KEY_LAYER, e.name); });
   map.on('moveend', () => {
     const c = map.getCenter();
     save(KEY_VIEW, { lat: c.lat, lng: c.lng, zoom: map.getZoom() });
@@ -305,6 +313,18 @@
     });
   }).catch((e) => console.warn('Recovery check failed', e));
 
+  // ---------- Offline maps (Step 6) ----------
+  HD.Offline.init({
+    map, layersControl, toast,
+    getBaseLayer: () => currentLayer,
+    setBaseLayer: (name) => {
+      if (!baseLayers[name] || name === currentLayer) return;
+      map.removeLayer(baseLayers[currentLayer]);
+      baseLayers[name].addTo(map);
+      currentLayer = name; save(KEY_LAYER, name);
+    }
+  });
+
   // ---------- Waypoints (Step 4) ----------
   HD.Waypoints.init({
     map, layersControl, toast,
@@ -359,9 +379,12 @@
       HD.Waypoints.hidePlaces(); HD.History.showList();
     } else if (h === '#/places') {
       HD.History.hideAll(); HD.Waypoints.showPlaces();
+    } else if (h === '#/offline') {
+      HD.History.hideAll(); HD.Waypoints.hidePlaces(); HD.Offline.showList();
     } else {
       HD.History.hideAll(); HD.Waypoints.hidePlaces();
     }
+    if (h !== '#/offline') HD.Offline.hideList();
   }
   window.addEventListener('hashchange', route);
   route();

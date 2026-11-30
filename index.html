@@ -34,6 +34,7 @@
     <button id="recBtn" class="fab rec" aria-label="Record a hike" title="Record a hike">
       <span class="rec-dot" aria-hidden="true"></span>
     </button>
+    <button id="dlBtn" class="fab dl" aria-label="Download this area for offline use" title="Offline maps">⬇</button>
     <button id="markBtn" class="fab mark" aria-label="Mark a waypoint here" title="Mark a waypoint here">📍</button>
     <button id="locateBtn" class="fab" aria-label="Show my location" title="Show my location">
       <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
@@ -125,6 +126,7 @@
       <ul id="dWpList" class="hike-list"></ul>
     </div>
 
+    <button id="dlRouteBtn" class="btn wide">🗺 Download map around this route</button>
     <button id="exportHikeBtn" class="btn wide">⬇ Export GPX</button>
     <button id="deleteBtn" class="btn wide danger-text">Delete hike</button>
   </section>
@@ -170,6 +172,42 @@
     <button id="wpDelete" class="btn wide danger-text">Delete waypoint</button>
   </section>
 
+  <!-- Step 6: offline maps manager -->
+  <section id="offlineView" class="view hidden" aria-label="Offline maps">
+    <div class="view-head">
+      <button id="offlineBack" class="back" aria-label="Back">‹ Back</button>
+      <h1>Offline maps</h1>
+    </div>
+    <p id="offStorage" class="ele-note"></p>
+    <ul id="areaList" class="hike-list"></ul>
+    <p class="ele-note">Offline maps use USGS Topo / USGS Satellite (US only, public domain). OpenTopoMap and Street can't be downloaded; their terms don't allow it.</p>
+  </section>
+
+  <!-- Step 6: download sheet -->
+  <div id="dlSheet" class="dl-sheet hidden" role="dialog" aria-label="Download for offline">
+    <div class="sheet">
+      <h2>Download for offline</h2>
+      <p id="dlNote" class="summary"></p>
+      <label class="field">Name<input id="dlName" type="text" maxlength="60" autocomplete="off"></label>
+      <div class="field">Maps to save</div>
+      <label class="check"><input id="dlTopo" type="checkbox" checked> USGS Topo <span class="dlabel">trails, contours, names</span></label>
+      <label class="check"><input id="dlSat" type="checkbox"> USGS Satellite <span class="dlabel">aerial photo + topo lines (bigger)</span></label>
+      <p id="dlEst" class="dl-est"></p>
+      <div class="sheet-actions">
+        <button id="dlGo" class="btn primary">Download</button>
+        <button id="dlCancel" class="btn">Cancel</button>
+        <button id="dlManage" class="btn danger-text" style="color:var(--green-2)">Manage offline maps</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 6: download progress -->
+  <div id="dlPill" class="dl-pill hidden">
+    <button id="dlPillOpen" class="dl-pill-main">⬇ <span id="dlPillName"></span> <b id="dlPillPct">0%</b>
+      <span class="dl-track"><span id="dlPillBar" class="dl-bar"></span></span></button>
+    <button id="dlPillStop" class="btn small">Pause</button>
+  </div>
+
   <!-- Full-screen photo viewer -->
   <div id="photoViewer" class="photo-viewer hidden">
     <img id="pvImg" alt="Waypoint photo">
@@ -210,6 +248,7 @@
   <script src="waypoints.js"></script>
   <script src="history.js"></script>
   <script src="gpx.js"></script>
+  <script src="offline.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
