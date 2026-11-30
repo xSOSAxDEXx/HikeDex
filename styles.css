@@ -506,3 +506,29 @@ body:not(.native-app) .native-only { display: none !important; }
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #1f3d2b; color: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 3px 14px rgba(0,0,0,0.4); }
 .upd-banner span { flex: 1 1 100%; font-weight: 600; }
 #healthView .wp-info .btn.wide { margin-top: 4px; }
+
+/* ---------- Map legend ---------- */
+.legend-btn { position: fixed; right: 10px; top: calc(var(--safe-top) + 100px); z-index: 1001;
+  border: none; background: #fff; color: #1f3d2b; font-weight: 700; font-size: 13px; padding: 7px 10px; border-radius: 8px; box-shadow: 0 1px 5px rgba(0,0,0,0.35); }
+.legend-btn.on { background: #1f3d2b; color: #fff; }
+.legend-panel { position: fixed; right: 10px; top: calc(var(--safe-top) + 140px); z-index: 1190;
+  width: min(340px, calc(100vw - 20px)); max-height: calc(100dvh - var(--safe-top) - 160px); overflow-y: auto;
+  background: #fff; color: #1d2a21; border-radius: 14px; box-shadow: 0 4px 18px rgba(0,0,0,0.4); }
+.legend-head { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #fff; border-bottom: 1px solid #e5e9e5; }
+.legend-body { padding: 4px 12px 12px; }
+.legend-body h3 { font-size: 14px; margin: 12px 0 6px; color: #2e5a3f; }
+.lg-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.lg-list li { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.lg-list li > span { display: flex; flex-direction: column; min-width: 0; }
+.lg-list .dlabel { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.lg-sw { flex: 0 0 40px; width: 40px; height: 16px; background: #f3f5f1; border-radius: 4px; }
+.lg-sw.half { margin-left: -6px; }
+.lg-chip { flex: 0 0 auto; display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 50%; font-size: 13px; font-weight: 800; background: #fff; }
+.lg-chip.wp { border: 2px solid #1f3d2b; }
+.lg-chip.tr { border: 2px solid #e8590c; width: 22px; min-width: 22px; height: 22px; font-size: 11px; }
+.lg-chip.pk { border: 2px solid #6b4f2a; color: #6b4f2a; width: 22px; min-width: 22px; height: 22px; font-size: 11px; }
+.lg-chip.pk.done { background: #2f8f4e; border-color: #2f8f4e; color: #fff; margin-left: -4px; }
+.lg-chip.mate { background: #1971c2; color: #fff; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+.lg-chip.meet { font-size: 20px; background: none; }
+.lg-chip.plain { background: #f3f5f1; border-radius: 4px; width: 40px; min-width: 40px; height: 16px; font-size: 12px; color: #6b4f2a; }
+.dl-pill:not(.hidden) ~ .legend-btn { top: calc(var(--safe-top) + 160px); }

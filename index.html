@@ -32,6 +32,13 @@
     </span>
   </header>
 
+  <!-- Map legend -->
+  <button id="legendBtn" class="legend-btn" aria-label="Map legend">ⓘ Legend</button>
+  <div id="legendPanel" class="legend-panel hidden" role="dialog" aria-label="Map legend">
+    <div class="legend-head"><b>Map legend</b><button id="legendClose" class="btn small" aria-label="Close legend">✕</button></div>
+    <div id="legendBody" class="legend-body"></div>
+  </div>
+
   <!-- Phase 2 step 2: live location sharing switch (only shown when you're in a group) -->
   <div id="shareBar" class="share-bar hidden">
     <button id="shareToggle" class="share-toggle" aria-label="Turn location sharing on or off">
@@ -441,6 +448,7 @@
   <script src="chat.js"></script>
   <script src="share.js"></script>
   <script src="safety.js"></script>
+  <script src="legend.js"></script>
   <script src="weather.js"></script>
   <script src="trails.js"></script>
   <script src="peaks.js"></script>

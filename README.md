@@ -27,6 +27,9 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 
 ## Features
 
+### Map legend
+**ⓘ Legend** (top right of the map) explains every line and marker: HikeDex's own (your track in red, trail search results in orange, shared group routes as purple dashes, offline areas as blue dashed outlines, waypoints, NH 48 peaks, group members, meeting point) plus the symbols of the base map you're on (USGS Topo: contours with labels in feet, dashed trails, roads, streams, marsh, boundaries; OpenTopoMap contours are in meters). It updates when you switch map layers.
+
 ### Map (Step 1)
 - Full-screen map with **Topo** (OpenTopoMap) and **Street** (OpenStreetMap) layers. Switch with the layers button, top right
 - **Locate button**: follows your position. Dragging the map stops following; tap the button to re-center
@@ -219,7 +222,7 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 5. Wait 1–2 minutes. Your app is at **https://xsosaxdexx.github.io/HikeDex/** (use the same capital letters).
 
 ### Updating to a new version
-Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v21`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
+Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v22`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
 
 ## Testing on Android
 

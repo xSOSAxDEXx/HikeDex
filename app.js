@@ -338,6 +338,9 @@
     }, 3000);
   }
 
+  // ---------- Map legend ----------
+  HD.Legend.init({ map, getBaseLayer: () => currentLayer });
+
   // ---------- Weather (Phase 3.1) ----------
   HD.Weather.init({ toast, getCenter: () => map.getCenter() });
   HD.Trails.init({ map, layersControl, toast });                   // Phase 3.2: trail search
