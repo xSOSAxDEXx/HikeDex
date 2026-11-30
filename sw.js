@@ -1,0 +1,95 @@
+/* HikeDex service worker — keeps the app and recently viewed map tiles available offline.
+   When you change app files, bump VERSION so phones pick up the new copy. */
+const VERSION = 'v3';
+const SHELL_CACHE = `shell-${VERSION}`;
+const LIB_CACHE = 'libs-v1';
+const TILE_CACHE = 'tiles-v1';
+const MAX_TILES = 5000; // roughly 100–150 MB worst case
+
+const SHELL = [
+  './', './index.html', './styles.css', './app.js', './db.js', './stats.js', './recorder.js',
+  './manifest.webmanifest',
+  './icon-192.png', './icon-512.png', './apple-touch-icon.png'
+];
+const LIBS = [
+  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
+];
+const TILE_HOSTS = ['tile.opentopomap.org', 'tile.openstreetmap.org'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const shell = await caches.open(SHELL_CACHE);
+    await shell.addAll(SHELL);
+    const libs = await caches.open(LIB_CACHE);
+    await Promise.all(LIBS.map((u) => libs.add(new Request(u, { mode: 'cors' })).catch(() => {})));
+    self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keep = [SHELL_CACHE, LIB_CACHE, TILE_CACHE];
+    for (const key of await caches.keys()) if (!keep.includes(key)) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  if (TILE_HOSTS.some((h) => url.hostname.endsWith(h))) {
+    event.respondWith(tileCacheFirst(req));
+  } else if (url.hostname === 'unpkg.com') {
+    event.respondWith(cacheFirst(req, LIB_CACHE));
+  } else if (url.origin === self.location.origin) {
+    event.respondWith(staleWhileRevalidate(req));
+  }
+});
+
+// Map tiles: use the saved copy if we have one, otherwise download and save it.
+async function tileCacheFirst(req) {
+  const cache = await caches.open(TILE_CACHE);
+  const hit = await cache.match(req, { ignoreVary: true });
+  if (hit) return hit;
+  try {
+    const res = await fetch(req);
+    if (res.ok) { cache.put(req, res.clone()).then(() => trimTiles(cache)); }
+    return res;
+  } catch {
+    return new Response('', { status: 504, statusText: 'Offline – tile not saved' });
+  }
+}
+
+let trimming = false;
+async function trimTiles(cache) {
+  if (trimming || Math.random() > 0.05) return; // check occasionally, not on every tile
+  trimming = true;
+  try {
+    const keys = await cache.keys();
+    const extra = keys.length - MAX_TILES;
+    for (let i = 0; i < extra; i++) await cache.delete(keys[i]); // oldest first
+  } finally { trimming = false; }
+}
+
+async function cacheFirst(req, name) {
+  const cache = await caches.open(name);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok) cache.put(req, res.clone());
+  return res;
+}
+
+// App files: answer instantly from the saved copy, refresh it in the background.
+async function staleWhileRevalidate(req) {
+  const cache = await caches.open(SHELL_CACHE);
+  const hit = await cache.match(req, { ignoreSearch: true });
+  const network = fetch(req).then((res) => {
+    if (res.ok) cache.put(req, res.clone());
+    return res;
+  }).catch(() => null);
+  return hit || (await network) || (await cache.match('./index.html')) || new Response('Offline', { status: 503 });
+}

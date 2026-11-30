@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HikeDex</title>
+
+  <!-- Makes it installable / full-screen on the home screen -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1f3d2b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HikeDex">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+
+  <!-- Map library (Leaflet). Cached by the service worker after first load so it works offline. -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="map" aria-label="Map"></div>
+
+  <header class="topbar">
+    <span class="brand">⛰ HikeDex</span>
+    <span id="netBadge" class="badge online">Online</span>
+  </header>
+
+  <div class="fab-stack">
+    <button id="recBtn" class="fab rec" aria-label="Record a hike" title="Record a hike">
+      <span class="rec-dot" aria-hidden="true"></span>
+    </button>
+    <button id="locateBtn" class="fab" aria-label="Show my location" title="Show my location">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" fill="currentColor"/>
+        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <footer id="readout" class="readout hidden">
+    <div class="cell"><span class="label">Accuracy</span><span id="accVal" class="val">–</span></div>
+    <div class="cell"><span class="label">Elevation</span><span id="eleVal" class="val">–</span></div>
+    <div class="cell wide"><span class="label">Position (tap to copy)</span><span id="posVal" class="val mono">–</span></div>
+  </footer>
+
+  <!-- Live recording panel -->
+  <section id="recPanel" class="recpanel hidden" aria-label="Recording">
+    <div class="rec-head">
+      <span id="recStatus" class="rec-status">● Recording</span>
+      <span id="wakeChip" class="chip hidden">☀ Screen stays on</span>
+      <span id="gpsChip" class="chip">GPS –</span>
+    </div>
+    <div class="rec-big">
+      <div><span id="rTime" class="big">0:00:00</span><span class="label">Time</span></div>
+      <div><span id="rDist" class="big">0.00</span><span class="label">Miles</span></div>
+    </div>
+    <div class="rec-grid">
+      <div><span id="rMoving" class="val">0:00:00</span><span class="label">Moving</span></div>
+      <div><span id="rPace" class="val">–</span><span class="label">Pace /mi</span></div>
+      <div><span id="rEle" class="val">–</span><span class="label">Elev ft</span></div>
+      <div><span id="rGain" class="val">0</span><span class="label">Gain ft</span></div>
+      <div><span id="rLoss" class="val">0</span><span class="label">Loss ft</span></div>
+      <div><span id="rPts" class="val">0</span><span class="label">Points</span></div>
+    </div>
+    <div class="rec-actions">
+      <button id="pauseBtn" class="btn">Pause</button>
+      <button id="stopBtn" class="btn danger">Finish</button>
+    </div>
+  </section>
+
+  <!-- Pop-up dialog (save / recover) -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <h2 id="mTitle">Save hike</h2>
+      <p id="mSummary" class="summary"></p>
+      <label id="mNameWrap" class="field">Name
+        <input id="mName" type="text" maxlength="80" autocomplete="off">
+      </label>
+      <div class="sheet-actions">
+        <button id="mPrimary" class="btn primary">Save</button>
+        <button id="mSecondary" class="btn">Keep recording</button>
+        <button id="mDanger" class="btn danger-text">Discard</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="installTip" class="install-tip hidden">
+    <span>Install: tap <b>Share</b> <span aria-hidden="true">⬆︎</span> then <b>Add to Home Screen</b>.</span>
+    <button id="installTipClose" aria-label="Dismiss">✕</button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="db.js"></script>
+  <script src="stats.js"></script>
+  <script src="recorder.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
