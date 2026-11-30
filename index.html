@@ -26,6 +26,7 @@
     <span class="brand">⛰ HikeDex</span>
     <span class="top-right">
       <span id="netBadge" class="badge online">Online</span>
+      <a id="groupBtn" class="top-btn" href="#/group" aria-label="Group">👥</a>
       <a id="hikesBtn" class="top-btn" href="#/hikes">Hikes</a>
     </span>
   </header>
@@ -208,6 +209,50 @@
     <button id="dlPillStop" class="btn small">Pause</button>
   </div>
 
+  <!-- Phase 2: group -->
+  <section id="groupView" class="view hidden" aria-label="Group">
+    <div class="view-head">
+      <button id="groupBack" class="back" aria-label="Back">‹ Back</button>
+      <h1>Group hiking</h1>
+    </div>
+    <div id="gNotConfigured" class="wp-info hidden">
+      <b>Group server not connected yet.</b>
+      <span class="ele-note">Finish the Supabase setup steps, then this screen will let you create or join a group.</span>
+    </div>
+    <div id="gSetup" class="hidden">
+      <label class="field">Your name (what the group sees)
+        <input id="gMyName" type="text" maxlength="40" autocomplete="nickname">
+      </label>
+      <h2 class="d-h2">Join a group</h2>
+      <div class="inline-row">
+        <input id="gCode" type="text" inputmode="text" autocapitalize="characters" maxlength="6" placeholder="Invite code" class="code-input">
+        <button id="gJoin" class="btn primary">Join</button>
+      </div>
+      <h2 class="d-h2">Or start a new group</h2>
+      <div class="inline-row">
+        <input id="gNewName" type="text" maxlength="60" placeholder="Group name, e.g. Saturday crew">
+        <button id="gCreate" class="btn">Create</button>
+      </div>
+      <p class="ele-note">No email or password: your phone gets a private anonymous account. Your location is never shared unless you turn sharing on.</p>
+    </div>
+    <div id="gIn" class="hidden">
+      <div class="group-card">
+        <span class="dlabel">Your group</span>
+        <span id="gName" class="dval"></span>
+        <span class="dlabel" style="margin-top:8px">Invite code</span>
+        <span id="gInviteCode" class="invite-code"></span>
+        <button id="gShare" class="btn primary wide">Share invite link</button>
+      </div>
+      <h2 class="d-h2">Members</h2>
+      <ul id="gMembers" class="hike-list"></ul>
+      <div class="inline-row" style="margin-top:12px">
+        <button id="gRename" class="btn small">Change my name</button>
+      </div>
+      <p class="ele-note">Coming next: live locations on the map (with an on/off switch), chat and quick statuses.</p>
+      <button id="gLeave" class="btn wide danger-text">Leave group</button>
+    </div>
+  </section>
+
   <!-- Full-screen photo viewer -->
   <div id="photoViewer" class="photo-viewer hidden">
     <img id="pvImg" alt="Waypoint photo">
@@ -248,6 +293,9 @@
   <script src="waypoints.js"></script>
   <script src="history.js"></script>
   <script src="gpx.js"></script>
+  <script src="config.js"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin=""></script>
+  <script src="group.js"></script>
   <script src="offline.js"></script>
   <script src="app.js"></script>
 </body>

@@ -362,6 +362,7 @@
   // Each screen has its own address (#/hikes, #/hike/<id>, #/places, #/wp/<id>) so the Android back button works.
   HD.History.init({ toast });
   HD.GPX.init({ toast });                                          // Step 5: GPX import/export
+  HD.Group.init({ toast });                                        // Phase 2: groups
   if (location.hash && location.hash !== '#') {
     // Opened straight to a sub-screen: put the map underneath it in the back-button history
     const h = location.hash;
@@ -379,12 +380,16 @@
       HD.Waypoints.hidePlaces(); HD.History.showList();
     } else if (h === '#/places') {
       HD.History.hideAll(); HD.Waypoints.showPlaces();
+    } else if (h === '#/group' || h.startsWith('#/join/')) {
+      HD.History.hideAll(); HD.Waypoints.hidePlaces();
+      HD.Group.show(h.startsWith('#/join/') ? decodeURIComponent(h.slice(7)) : '');
     } else if (h === '#/offline') {
       HD.History.hideAll(); HD.Waypoints.hidePlaces(); HD.Offline.showList();
     } else {
       HD.History.hideAll(); HD.Waypoints.hidePlaces();
     }
     if (h !== '#/offline') HD.Offline.hideList();
+    if (h !== '#/group' && !h.startsWith('#/join/')) HD.Group.hide();
   }
   window.addEventListener('hashchange', route);
   route();
