@@ -317,6 +317,7 @@
 
   // ---------- Weather (Phase 3.1) ----------
   HD.Weather.init({ toast, getCenter: () => map.getCenter() });
+  HD.Trails.init({ map, layersControl, toast });                   // Phase 3.2: trail search
 
   // ---------- Offline maps (Step 6) ----------
   HD.Offline.init({
@@ -413,6 +414,8 @@
     } else if (h === '#/group' || h.startsWith('#/join/')) {
       HD.History.hideAll(); HD.Waypoints.hidePlaces();
       HD.Group.show(h.startsWith('#/join/') ? decodeURIComponent(h.slice(7)) : '');
+    } else if (h === '#/trails') {
+      HD.History.hideAll(); HD.Waypoints.hidePlaces(); HD.Trails.show();
     } else if (h === '#/weather') {
       HD.History.hideAll(); HD.Waypoints.hidePlaces(); HD.Weather.show();
     } else if (h === '#/chat') {
@@ -426,6 +429,7 @@
     if (h !== '#/group' && !h.startsWith('#/join/')) HD.Group.hide();
     if (h !== '#/chat') HD.Chat.hide();
     if (h !== '#/weather') HD.Weather.hide();
+    if (h !== '#/trails') HD.Trails.hide();
   }
   window.addEventListener('hashchange', route);
   route();

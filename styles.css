@@ -449,7 +449,8 @@ body:not(.in-group) .group-only { display: none !important; }
 .wx-now > div { display: flex; flex-direction: column; gap: 2px; }
 .wx-big { font-size: 52px; line-height: 1; }
 .wx-temp { font-size: 40px; font-weight: 800; line-height: 1; }
-.wx-summit { margin-top: 8px; background: #eef3ff; border-radius: 12px; padding: 10px 12px; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
+.wx-summit { margin-top: 8px; background: #eef3ff; border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.45; }
+.wx-summit .dlabel { display: block; margin-top: 2px; }
 .wx-sun { margin: 10px 0 0; font-size: 14px; color: #33403a; }
 .wx-hours { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
 .wx-hour { flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; border-radius: 10px; padding: 8px 4px; font-size: 14px; }
@@ -460,3 +461,17 @@ body:not(.in-group) .group-only { display: none !important; }
 .wx-day { display: grid; grid-template-columns: 54px 30px 1fr auto; gap: 2px 8px; align-items: center; background: #fff; border-radius: 10px; padding: 8px 12px; font-size: 14px; }
 .wx-day .dlabel { grid-column: 1 / -1; text-transform: none; letter-spacing: 0; }
 body.recording .fab.wx { display: none; }
+
+/* ---------- Phase 3.2: trail search ---------- */
+.fab { width: 50px; height: 50px; }
+.fab-stack { gap: 8px; }
+.fab.tr { font-size: 22px; }
+body.recording .fab.tr { display: none; }
+.tr-icon span { display: grid; place-items: center; width: 24px; height: 24px; background: #fff; border-radius: 50%; border: 2px solid #e8590c; font-size: 13px; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
+.tr-row { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left;
+  background: #fff; border: none; border-radius: 10px; padding: 10px 12px; font-size: 15px; color: inherit; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+.tr-card { position: fixed; left: 10px; right: 70px; bottom: calc(var(--safe-bottom) + 150px); z-index: 1060;
+  background: #fff; border-radius: 14px; padding: 12px; box-shadow: 0 3px 14px rgba(0,0,0,0.35); }
+.tr-card-text { display: flex; flex-direction: column; gap: 2px; font-size: 15px; margin-bottom: 8px; }
+.tr-card-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+#trailsView .wide { margin-top: 10px; }

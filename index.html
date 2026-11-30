@@ -65,6 +65,7 @@
     <button id="recBtn" class="fab rec" aria-label="Record a hike" title="Record a hike">
       <span class="rec-dot" aria-hidden="true"></span>
     </button>
+    <button id="trBtn" class="fab tr" aria-label="Find trails and places" title="Explore trails">🔎</button>
     <button id="wxBtn" class="fab wx" aria-label="Weather here" title="Weather for the map center">☁️</button>
     <button id="dlBtn" class="fab dl" aria-label="Download this area for offline use" title="Offline maps">⬇</button>
     <button id="markBtn" class="fab mark" aria-label="Mark a waypoint here" title="Mark a waypoint here">📍</button>
@@ -311,6 +312,28 @@
     </div>
   </section>
 
+  <!-- Phase 3.2: trail search card (shows on the map after you pick a result) -->
+  <div id="trCard" class="tr-card hidden">
+    <div id="trCardText" class="tr-card-text"></div>
+    <div id="trCardActs" class="tr-card-acts"></div>
+  </div>
+
+  <!-- Phase 3.2: explore / trail search -->
+  <section id="trailsView" class="view hidden" aria-label="Explore trails">
+    <div class="view-head">
+      <button id="trBack" class="back" aria-label="Back">‹ Map</button>
+      <h1>Explore</h1>
+    </div>
+    <div class="inline-row">
+      <input id="trQuery" type="search" placeholder="Search a place, e.g. Mt Major" enterkeyhint="search" autocomplete="off">
+      <button id="trSearch" class="btn">Search</button>
+    </div>
+    <ul id="trResults" class="hike-list" style="margin-top:8px"></ul>
+    <button id="trFind" class="btn primary wide">🔎 Find trails in this map area</button>
+    <button id="trClear" class="btn wide danger-text" style="color:#6b766e">Clear results from the map</button>
+    <div id="trList"></div>
+  </section>
+
   <!-- Phase 3.1: weather -->
   <section id="weatherView" class="view hidden" aria-label="Weather">
     <div class="view-head">
@@ -370,6 +393,7 @@
   <script src="share.js"></script>
   <script src="safety.js"></script>
   <script src="weather.js"></script>
+  <script src="trails.js"></script>
   <script src="offline.js"></script>
   <script src="app.js"></script>
 </body>
