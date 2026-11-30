@@ -115,7 +115,7 @@ html, body {
 .toast {
   position: fixed;
   left: 50%;
-  top: calc(var(--safe-top) + 56px);
+  top: calc(var(--safe-top) + 172px);
   transform: translateX(-50%);
   z-index: 1200;
   max-width: 90vw;
@@ -410,3 +410,17 @@ body.recording .fab.dl { display: none; }
 }
 .help-banner span { flex: 1; }
 @keyframes helpPulse { to { background: #e0352b; } }
+
+/* ---------- Phase 2 step 4: sharing + meeting point ---------- */
+body:not(.in-group) .group-only { display: none !important; }
+.meet-chip { display: flex; align-items: center; margin-top: 6px; background: #fff; border: 2px solid #e0352b; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); max-width: calc(100vw - 90px); }
+.meet-text { border: none; background: none; font-weight: 700; font-size: 13px; padding: 6px 4px 6px 12px; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meet-clear { border: none; background: none; color: #888; font-size: 14px; padding: 6px 10px; }
+.meet-icon { overflow: visible; }
+.meet { display: flex; align-items: flex-end; gap: 2px; white-space: nowrap; }
+.meet-flag { font-size: 30px; line-height: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
+.share-msg { border-left-color: #7048e8; }
+.share-name { font-weight: 700; font-size: 16px; }
+.share-notes { font-size: 14px; color: #444; margin-top: 2px; }
+.share-acts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; }
+.share-act { padding: 4px 0; font-size: 14px; }

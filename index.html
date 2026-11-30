@@ -38,6 +38,10 @@
       <span class="share-led"></span>
       <span class="share-text"><b id="shareTitle">Sharing OFF</b><span id="shareSub"></span></span>
     </button>
+    <div id="meetChip" class="meet-chip hidden">
+      <button id="meetText" class="meet-text"></button>
+      <button id="meetClear" class="meet-clear" aria-label="Clear meeting point">✕</button>
+    </div>
   </div>
 
   <!-- Phase 2 step 3: "Need help" alert -->
@@ -143,6 +147,7 @@
       <ul id="dWpList" class="hike-list"></ul>
     </div>
 
+    <button id="shareRouteBtn" class="btn wide group-only">📤 Share with my group</button>
     <button id="dlRouteBtn" class="btn wide">🗺 Download map around this route</button>
     <button id="exportHikeBtn" class="btn wide">⬇ Export GPX</button>
     <button id="deleteBtn" class="btn wide danger-text">Delete hike</button>
@@ -184,6 +189,10 @@
         <button id="wpEleBtn" class="link-btn hidden">Look up (needs internet)</button></div>
       <div id="wpMeta" class="dlabel"></div>
       <a id="wpHikeLink" class="pl-hike hidden" href="#"></a>
+    </div>
+    <div class="photo-btns group-only">
+      <button id="wpShare" class="btn">📤 Share with group</button>
+      <button id="wpMeet" class="btn">🚩 Meeting point</button>
     </div>
     <button id="wpShowMap" class="btn wide">Show on map</button>
     <button id="wpDelete" class="btn wide danger-text">Delete waypoint</button>
@@ -334,6 +343,7 @@
   <script src="group.js"></script>
   <script src="live.js"></script>
   <script src="chat.js"></script>
+  <script src="share.js"></script>
   <script src="offline.js"></script>
   <script src="app.js"></script>
 </body>

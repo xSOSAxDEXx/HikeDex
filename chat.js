@@ -41,13 +41,15 @@ HD.Chat = (() => {
   const keyFor = (g) => 'hd:msgs:' + g;
 
   // ---------- Storage on the phone ----------
-  function loadLocal() { msgs = gid() ? load(keyFor(gid()), []) : []; }
+  function loadLocal() { msgs = gid() ? load(keyFor(gid()), []) : []; document.dispatchEvent(new CustomEvent('hd:msgsreset')); }
   function saveLocal() { if (gid()) save(keyFor(gid()), msgs.slice(-KEEP)); }
+  const msgListeners = [];
   function addMsg(p) {
     if (!p || !p.id || msgs.some((m) => m.id === p.id)) return false;    // already have it (dedupe across routes)
     msgs.push(p);
     msgs.sort((a, b) => a.ts - b.ts);
     saveLocal();
+    msgListeners.forEach((f) => { try { f(p); } catch (e) { console.warn(e); } });
     return true;
   }
 
@@ -125,7 +127,7 @@ HD.Chat = (() => {
       bumpUnread();
       const st = p.kind === 'status' && STATUSES[p.body.status];
       if (st && st.urgent) showHelp(p);
-      else if (!open) toast(`${p.name}: ${st ? st.icon + ' ' + st.text : p.body.text}`, 4000);
+      else if (!open) toast(`${p.name}: ${st ? st.icon + ' ' + st.text : HD.Share.summary(p)}`, 4000);
     }
     render();
   }
@@ -205,6 +207,9 @@ HD.Chat = (() => {
       const sep = day !== lastDay ? `<li class="day-sep">${day}</li>` : '';
       lastDay = day;
       const state = m.pending ? ' · 🕓 waiting for signal' : m.failed ? ' · ⚠️ not sent' : '';
+      if (m.kind === 'route' || m.kind === 'waypoint' || m.kind === 'meet') {
+        return `${sep}<li class="status-msg share-msg${mine ? ' mine' : ''}">${HD.Share.card(m, mine)}<span class="msg-meta">${timeStr(m.ts)}${state}</span></li>`;
+      }
       if (m.kind === 'status') {
         const st = STATUSES[m.body.status] || { icon: '📍', text: m.body.text };
         const map = m.body.lat != null ? `<button class="link-btn map-link" data-lat="${m.body.lat}" data-lng="${m.body.lng}">📍 Show on map</button>` : '';
@@ -250,6 +255,8 @@ HD.Chat = (() => {
     $('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendText(); } });
     $('statusChips').addEventListener('click', (e) => { const b = e.target.closest('[data-status]'); if (b) sendStatus(b.dataset.status); });
     $('chatList').addEventListener('click', (e) => {
+      const act = e.target.closest('[data-share-act]');
+      if (act) { HD.Share.action(act.dataset.shareAct, msgs.find((m) => m.id === act.dataset.id)); return; }
       const b = e.target.closest('.map-link'); if (!b) return;
       showOnMap(+b.dataset.lat, +b.dataset.lng);
     });
@@ -272,5 +279,7 @@ HD.Chat = (() => {
     }, 60);
   }
 
-  return { init, show, hide, STATUSES, receive, get outbox() { return outbox; }, _msgs: () => msgs };
+  return { init, show, hide, STATUSES, receive, post, showOnMap,
+           onMessage: (f) => msgListeners.push(f), all: () => msgs.slice(),
+           get outbox() { return outbox; }, _msgs: () => msgs };
 })();

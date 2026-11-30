@@ -394,6 +394,7 @@ HD.History = (() => {
     $('renameCancel').addEventListener('click', () => finishRename(false));
     $('renameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') finishRename(true); });
     $('deleteBtn').addEventListener('click', deleteHike);
+    $('shareRouteBtn').addEventListener('click', () => { if (current) HD.Share.shareHike(current.hike, current.points); });
     $('dlRouteBtn').addEventListener('click', () => {
       if (current) HD.Offline.openRouteSheet(current.hike.name, current.points);
     });

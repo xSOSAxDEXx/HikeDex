@@ -16,8 +16,8 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 | P2.1 | Groups: create / join by invite code or link (Supabase) | ✅ Built |
 | P2.2 | Live group locations on the map (on/off switch) | ✅ Built |
 | P2.3 | Chat & quick statuses ("At summit", "Need help"…) | ✅ Built |
-| P2.4 | Shared routes & meeting points | ⏳ Next |
-| P2.5 | Safety alerts (member stopped / off-route) | — |
+| P2.4 | Shared routes, shared places & meeting point | ✅ Built |
+| P2.5 | Safety alerts (member stopped / off-route) | ⏳ Next |
 
 ## Features
 
@@ -112,6 +112,12 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
   - **🆘 Need help** takes **two taps** (so it isn't sent by accident). Everyone else in the group gets a **flashing red banner** on the map with your name, distance and time, plus a **vibration**. **Show** zooms to your spot
   - **No signal?** Messages show *🕓 waiting for signal* and send automatically when you're back online. Nothing is lost if the app is closed in between
   - If the app is open but you're on another screen, new messages pop up briefly at the top
+- **Step 4 (built): shared routes, places and meeting point** (buttons appear only when you're in a group):
+  - **Share a route:** open any hike or route → **📤 Share with my group**. It's simplified to at most 600 points (usually a few KB) and appears on everyone's map as a **purple dashed line** (layers menu → *Shared routes*). Tap the line for its name
+  - **Share a place:** open a waypoint → **📤 Share with group** (name, type, notes and location; photos stay on your phone)
+  - **🚩 Meeting point:** open a waypoint (or press and hold the map to make one) → **🚩 Meeting point**. Everyone gets a red-flag marker plus a **"🚩 Meet: … · 0.6 mi away"** chip under the sharing switch. Tap the chip to zoom to it, or **✕** twice to clear it for everyone. The newest meeting point replaces older ones
+  - **In the chat** these show as cards with **Show on map** and **💾 Save to my hikes / Save to my places** (saved routes become purple-tagged *Route* entries; saving twice is caught)
+  - Like messages, they wait for signal and send later if you're offline
 - **Sign-in is invisible:** each phone gets a private anonymous account. No email or password
 - **Security:** Row Level Security, so only members can see a group, its messages and locations; live channels are private to members (tested locally and on the live server)
 - **Keeping the free server awake:** a GitHub Action (`.github/workflows/keep-supabase-awake.yml`) pings it every 3 days, because free Supabase projects pause after a week of inactivity. You can also run it by hand: GitHub repo → **Actions** → *Keep Supabase awake* → **Run workflow**
@@ -131,6 +137,7 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
 | `group.js` | Group hiking: sign-in, create/join/leave, invite links, members |
 | `live.js` | Live locations: sharing switch, sending, member dots on the map |
 | `chat.js` | Group chat, quick statuses, Need-help alert, offline outbox |
+| `share.js` | Shared routes, shared places, meeting point (map layers, chat cards, save-to-mine) |
 | `config.js` | Supabase project address + public (publishable) key |
 | `supabase/setup.sql` | Database tables, security rules and server functions (run once in Supabase) |
 | `stats.js` | Distance, moving time, pace, elevation math and GPS clean-up |
@@ -149,7 +156,7 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 5. Wait 1–2 minutes. Your app is at **https://xsosaxdexx.github.io/HikeDex/** (use the same capital letters).
 
 ### Updating to a new version
-Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v13`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
+Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v14`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
 
 ## Testing on Android
 
@@ -202,6 +209,13 @@ Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–
 3. Phone A: turn on **Airplane mode** → tap **⛰️ At summit**. It shows "waiting for signal". Turn Airplane mode off: it sends within a few seconds and appears on B with **📍 Show on map**.
 4. Phone A: tap **🆘 Need help** twice. Phone B (on the map screen): a red banner appears and the phone vibrates. Tap **Show**.
 5. Close and reopen the app on B: the chat history is still there.
+
+### Phase 2: shared routes & meeting point
+1. Phone A: open a hike or route → **📤 Share with my group**.
+2. Phone B: a purple dashed line appears on the map and a card in 💬 chat. Tap **💾 Save to my hikes**: it opens as a *Route*.
+3. Phone A: press and hold the map somewhere → in the waypoint screen tap **🚩 Meeting point** → **Done**.
+4. Phone B: a 🚩 flag on the map and a "🚩 Meet: … · x mi away" chip. Tap the chip → map zooms there. Tap **✕** twice → cleared on both phones.
+5. Phone A: open a waypoint → **📤 Share with group** → on B, chat card → **💾 Save to my places**.
 
 ### Step 6: offline maps
 1. Reopen the app: the map should now look like a USGS topo quad (layers menu shows USGS Topo selected).

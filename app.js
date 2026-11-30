@@ -376,6 +376,13 @@
       setTimeout(() => { if (spotMarker) { spotMarker.remove(); spotMarker = null; } }, 60000);
     }
   });
+  HD.Share.init({                                                  // Phase 2: shared routes, places, meeting point
+    map, layersControl, toast,
+    getMyPos: () => lastPos ? { lat: lastPos.coords.latitude, lng: lastPos.coords.longitude } : null
+  });
+  // Group-only buttons (share, meeting point) appear only when you're in a group
+  const syncGroupOnly = () => document.body.classList.toggle('in-group', !!HD.Group.current);
+  document.addEventListener('hd:groupchange', syncGroupOnly); syncGroupOnly();
   HD.Live.init({                                                   // Phase 2: live locations
     map, layersControl, toast,
     getMyPos: () => lastPos ? { lat: lastPos.coords.latitude, lng: lastPos.coords.longitude } : null,
