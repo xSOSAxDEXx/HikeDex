@@ -185,8 +185,10 @@ HD.History = (() => {
       cell(ft(e.gainM), 'Gain ft'),
       cell(ft(e.lossM), 'Loss ft'),
       cell(hi == null ? '–' : ft(hi), 'High ft'),
-      cell(lo == null ? '–' : ft(lo), 'Low ft')
+      cell(lo == null ? '–' : ft(lo), 'Low ft'),
+      ...(s.avgHr ? [cell(s.avgHr + ' bpm', 'Avg heart rate'), cell(s.maxHr + ' bpm', 'Max heart rate')] : [])
     ].join('');
+    drawHr();
 
     // Elevation source controls
     const hasDem = Array.isArray(hike.demEle);
@@ -265,6 +267,36 @@ HD.History = (() => {
       $('chartReadout').textContent = 'Drag along the chart to see that spot on the map';
     }
     current.chartGeom = { L0, R0, W, xMax, xsMi };
+  }
+
+  // Heart-rate chart (only for hikes imported from a watch with heart rate)
+  function drawHr() {
+    const cv = $('hrChart'), pts = current.points;
+    const xs = [], ys = [];
+    let d = 0, prev = null;
+    for (const p of pts) {
+      if (prev && prev.seg === p.seg) d += HD.Stats.haversine(prev, p);
+      prev = p;
+      if (p.hr != null && p.hr > 30) { xs.push(d / M_PER_MI); ys.push(p.hr); }
+    }
+    $('hrWrap').classList.toggle('hidden', ys.length < 10);
+    if (ys.length < 10) return;
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const L0 = 40, R0 = 10, T0 = 8, B0 = 20;
+    const yMin = Math.min(...ys) - 5, yMax = Math.max(...ys) + 5, xMax = Math.max(xs[xs.length - 1], 0.01);
+    const X = (x) => L0 + (x / xMax) * (W - L0 - R0), Y = (y) => T0 + (1 - (y - yMin) / (yMax - yMin)) * (H - T0 - B0);
+    c.font = '11px -apple-system, Roboto, sans-serif'; c.fillStyle = '#777'; c.strokeStyle = 'rgba(0,0,0,0.08)';
+    c.textAlign = 'right'; c.textBaseline = 'middle';
+    for (let i = 0; i <= 2; i++) { const v = yMin + (yMax - yMin) * i / 2, y = Y(v); c.beginPath(); c.moveTo(L0, y); c.lineTo(W - R0, y); c.stroke(); c.fillText(Math.round(v), L0 - 6, y); }
+    c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText(xMax.toFixed(xMax < 2 ? 2 : 1) + ' mi', W - R0, H - B0 + 5);
+    c.textAlign = 'left'; c.fillText('bpm', 2, 0);
+    // light smoothing so the line is readable
+    c.beginPath(); c.strokeStyle = '#e03131'; c.lineWidth = 1.6;
+    let avg = ys[0];
+    ys.forEach((v, i) => { avg = avg * 0.8 + v * 0.2; i ? c.lineTo(X(xs[i]), Y(avg)) : c.moveTo(X(xs[i]), Y(avg)); });
+    c.stroke();
   }
 
   function chartPointer(ev) {

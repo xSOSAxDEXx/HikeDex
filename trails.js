@@ -101,14 +101,32 @@ out tags geom qt;`;
         trails.set('r' + e.id, { id: 'r' + e.id, name, segs, lenM: segs.reduce((s, c) => s + wayLength(c), 0), network: e.tags.network || '', relation: true });
       }
     }
+    const byName = new Map();                       // name -> list of way geometries
     for (const e of els) {
       if (e.type === 'way' && e.tags && e.tags.name && e.geometry && /^(path|footway|track|bridleway)$/.test(e.tags.highway || '')) {
-        const coords = e.geometry.map((g) => [g.lat, g.lon]);
-        const key = 'n:' + e.tags.name.toLowerCase();
-        const t = trails.get(key) || { id: key, name: e.tags.name, segs: [], lenM: 0 };
-        t.segs.push(coords); t.lenM += wayLength(coords);
-        trails.set(key, t);
+        const key = e.tags.name.toLowerCase();
+        if (!byName.has(key)) byName.set(key, { name: e.tags.name, ways: [] });
+        byName.get(key).ways.push({ id: e.id, coords: e.geometry.map((g) => [g.lat, g.lon]) });
       }
+    }
+    // Same name ≠ same trail ("Red Trail" in two different parks): only join pieces whose ends touch (within ~130 ft)
+    const near = (a, b) => HD.Stats.haversine({ lat: a[0], lng: a[1] }, { lat: b[0], lng: b[1] }) < 40;
+    for (const [key, g] of byName) {
+      const parent = g.ways.map((_, i) => i);
+      const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+      for (let i = 0; i < g.ways.length; i++) for (let j = i + 1; j < g.ways.length; j++) {
+        const A = g.ways[i].coords, B = g.ways[j].coords;
+        const ends = [A[0], A[A.length - 1]], endsB = [B[0], B[B.length - 1]];
+        if (ends.some((a) => endsB.some((b) => near(a, b)))) parent[find(i)] = find(j);
+      }
+      const groups = new Map();
+      g.ways.forEach((w, i) => { const r = find(i); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(w); });
+      for (const ws of groups.values()) {
+        const id = 'n:' + key + ':' + ws[0].id;
+        trails.set(id, { id, name: g.name, segs: ws.map((w) => w.coords), lenM: ws.reduce((s, w) => s + wayLength(w.coords), 0) });
+      }
+    }
+    for (const e of els) {
       const k = e.tags && kindOf(e.tags);
       if (k) {
         let lat = e.lat, lng = e.lon;

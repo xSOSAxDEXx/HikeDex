@@ -172,11 +172,15 @@ HD.GPX = (() => {
   }
 
   async function importText(xmlText, fileName = 'file.gpx') {
-    const { tracks, waypoints } = parse(xmlText);
+    return importParsed(parse(xmlText), fileName);
+  }
+
+  /** Save parsed tracks/waypoints (from a GPX or a Garmin FIT file). */
+  async function importParsed({ tracks, waypoints }, fileName) {
     const existing = (await HD.db.allHikes()).filter((h) => h.status === 'saved');
     const existingWps = await HD.db.allWaypoints();
     const res = { hikes: 0, routes: 0, waypoints: 0, skipped: 0, newHikeIds: [] };
-    const baseName = fileName.replace(/\.gpx$/i, '');
+    const baseName = fileName.replace(/\.(gpx|fit)$/i, '');
 
     for (const [i, t] of tracks.entries()) {
       const st = new HD.Stats();
@@ -196,7 +200,7 @@ HD.GPX = (() => {
       const hike = {
         id, name, startedAt, endedAt, pausedMs: 0, pausedAt: null, status: 'saved', updatedAt: Date.now(),
         imported: { file: fileName, at: Date.now() },
-        stats: { ...sum, elapsedMs: isRoute ? 0 : endedAt - startedAt }
+        stats: { ...sum, elapsedMs: isRoute ? 0 : endedAt - startedAt, ...heartRate(t.points) }
       };
       if (isRoute) { hike.kind = 'route'; hike.stats.movingMs = 0; }
       await HD.db.addPoints(t.points.map((p) => ({ ...p, hikeId: id })));
@@ -225,6 +229,12 @@ HD.GPX = (() => {
     return res;
   }
 
+  function heartRate(points) {
+    const hrs = points.map((p) => p.hr).filter((v) => v != null && v > 30 && v < 230);
+    if (!hrs.length) return {};
+    return { avgHr: Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length), maxHr: Math.max(...hrs) };
+  }
+
   async function importFiles(files) {
     if (!files.length) return;
     const total = { hikes: 0, routes: 0, waypoints: 0, skipped: 0, newHikeIds: [] };
@@ -232,7 +242,10 @@ HD.GPX = (() => {
     for (const f of files) {
       try {
         if (f.size > 50 * 1024 * 1024) throw new Error('too big');
-        const r = await importText(await f.text(), f.name);
+        const buf = await f.arrayBuffer();
+        const r = HD.FIT && HD.FIT.isFit(buf)
+          ? await importParsed(HD.FIT.parse(buf), f.name)                         // Garmin FIT
+          : await importText(new TextDecoder().decode(buf), f.name);              // GPX
         for (const k of ['hikes', 'routes', 'waypoints', 'skipped']) total[k] += r[k];
         total.newHikeIds.push(...r.newHikeIds);
       } catch (e) { console.warn(e); failed.push(f.name); }
@@ -261,5 +274,5 @@ HD.GPX = (() => {
     });
   }
 
-  return { init, parse, importText, hikeGpx, allGpx, guessType };
+  return { init, parse, importText, importParsed, hikeGpx, allGpx, guessType };
 })();

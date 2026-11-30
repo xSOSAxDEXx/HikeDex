@@ -18,7 +18,11 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 | P2.3 | Chat & quick statuses ("At summit", "Need help"…) | ✅ Built |
 | P2.4 | Shared routes, shared places & meeting point | ✅ Built |
 | P2.5 | Safety alerts (member stopped / off-route / not heard from) | ✅ Built |
-| P3 | Nice-to-haves (trail search, weather, Garmin/Health import, goals) · Meshtastic radio route · Android app wrapper | Ideas |
+| P3.1 | Weather at the trailhead (+ US warnings, summit vs. start) | ✅ Built |
+| P3.2 | Trail search & place search (OpenStreetMap) | ✅ Built |
+| P3.3 | Yearly goals, badges, NH 48 peak-bagging | ✅ Built |
+| P3.4 | Garmin FIT import with heart rate | ✅ Built |
+| Later | Android app wrapper (screen-off GPS, notifications, Health Connect) · Meshtastic radio route · more peak lists | Ideas |
 
 ## Features
 
@@ -95,6 +99,31 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
 - **Dashed blue outlines** on the map show your saved areas (layers menu → *Offline areas* to hide them)
 - **No signal?** If you're inside a saved area while on another map layer, the app switches to your saved USGS map automatically
 
+### Phase 3 — extras
+**Weather (3.1).** ☁️ on the map shows weather for the map center. **☁️ Weather at the start** on a hike or route page adds **summit vs. start** temperatures when the route climbs 500 ft+. **☁️ Weather here** on any waypoint.
+- Shows right now (temperature, feels-like, wind/gusts, humidity), the next 12 hours (rain chance, gusts), the next 3 days, and sunrise/sunset
+- **⚠️ Official US warnings** (winter storm, wind, thunderstorm…) from the National Weather Service appear at the top
+- The last forecast for each spot is **saved for offline reading**, labeled with its age (orange if older than 3 hours)
+- Data: Open-Meteo (free for non-commercial use, CC BY 4.0) and api.weather.gov
+
+**Trail search (3.2).** 🔎 on the map opens **Explore**:
+- **Search a place** ("Mt Major", "Pawtuckaway"): jumps the map there (OpenStreetMap's Nominatim, only when you press Search)
+- **🔎 Find trails in this map area:** named trails (orange lines), peaks, trailheads, viewpoints, water, shelters/huts and trail parking in the visible area, for areas up to ~12 × 12 miles. Results stay on the map and in the list until you clear them
+- Tap a result for a card: trails → **💾 Save as route** (then *Fix elevation* for the climb) or **🗺 Download map**; places → **💾 Save to my places** or **☁️ Weather**
+- Same-named trail pieces are only joined when they actually connect, so two different "Red Trail"s in nearby parks stay separate
+- Uses the free Overpass API, so searches run only when you tap. Trail data © OpenStreetMap contributors and can be incomplete
+
+**Goals, badges & peaks (3.3).** Hikes → **Goals** tab:
+- **Yearly goals** for miles, elevation gain and hikes (defaults 200 mi / 50,000 ft / 30; tap a number to change it), with a progress bar, a pace marker and "ahead / behind pace by …"
+- **NH 48 peak list** with automatic check-off: a summit counts when a recorded hike passes within ~330 ft of it (you get a "Peak bagged!" message after saving). **Tap the circle** to check one off by hand (e.g. hikes from before HikeDex). **Map** zooms to it; *Show these peaks on the map* adds ▲ / ✓ markers. Summit locations are from OpenStreetMap, heights from the AMC list
+- **18 badges** (first hike, 10-mile day, 3,000 ft day, early bird, winter hiker, busy month, first 4,000-footer, halfway, NH 48 finisher…)
+- Planned routes never count toward goals, badges or peaks
+
+**Garmin import (3.4).** Hikes → **⬆ Import GPX** now also accepts Garmin **.fit** files (Garmin Connect → activity → ⚙️ → *Export Original*, then unzip):
+- Keeps pauses, elevation, **heart rate**, cadence and temperature. Hike pages show **average / max heart rate** and a **❤️ heart-rate chart**
+- Importing the same activity twice (as FIT or GPX) is skipped
+- **Health Connect / Apple Health** aren't reachable from a web app; Health Connect would come with the Android app wrapper
+
 ### Group hiking — Phase 2
 **Backend:** Supabase, free plan, project `HikeDex` (us-east-2). The database setup is in `supabase/setup.sql` (also saved as a snippet in the Supabase SQL Editor); the public connection settings are in `config.js`.
 - **Hybrid design:** every group message is a small packet (`id, groupId, from, ts, kind, body`). Today packets travel through Supabase; later a **Meshtastic** LoRa radio can be added as a second route for no-signal areas, without changing the rest of the app
@@ -145,6 +174,11 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
 | `group.js` | Group hiking: sign-in, create/join/leave, invite links, members |
 | `live.js` | Live locations: sharing switch, sending, member dots on the map |
 | `chat.js` | Group chat, quick statuses, Need-help alert, offline outbox |
+| `weather.js` | Weather screen (Open-Meteo forecast, NWS warnings, offline copy) |
+| `trails.js` | Explore: trail & place search, result layer, save as route/place |
+| `goals.js` | Goals, badges, peak-bagging, peak map layer |
+| `peaks.js` | Peak list data (NH 48 summits) |
+| `fit.js` | Garmin FIT file reader |
 | `share.js` | Shared routes, shared places, meeting point (map layers, chat cards, save-to-mine) |
 | `safety.js` | Safety alerts: stopped, off route, not heard from; snooze; status pauses |
 | `config.js` | Supabase project address + public (publishable) key |
@@ -165,7 +199,7 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 5. Wait 1–2 minutes. Your app is at **https://xsosaxdexx.github.io/HikeDex/** (use the same capital letters).
 
 ### Updating to a new version
-Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v15`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
+Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v19`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
 
 ## Testing on Android
 
@@ -203,6 +237,12 @@ Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–
 2. Hikes → **⬇ Export all** → a backup file with everything.
 3. Download a GPX from AllTrails, Gaia or Garmin Connect → Hikes → **⬆ Import GPX** → pick it. A recorded hike shows times and stats; an AllTrails route shows with a purple **Route** tag.
 4. Import your backup file again: it should say everything was already saved.
+
+### Phase 3: extras
+1. **Weather:** tap ☁️ on the map, or ☁️ on a route or hike page. Check the summit line on a climb. Turn on Airplane mode and reopen: the saved forecast still shows, with its age.
+2. **Trail search:** 🔎 → search "Mount Major" → tap the result → 🔎 → **Find trails in this map area**. Orange trails and icons appear. Tap a trail → **Save as route**.
+3. **Goals:** Hikes → **Goals**. Change a goal number. Check off a 4,000-footer you've done by hand. Turn on *Show these peaks on the map*.
+4. **Garmin:** in Garmin Connect (web), open an activity → ⚙️ → **Export Original** → unzip → in HikeDex **⬆ Import GPX** → pick the .fit file. The hike page shows heart rate.
 
 ### Phase 2: live locations
 1. Both phones: reopen the app and make sure both are in the same group (👥).
