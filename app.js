@@ -1,4 +1,4 @@
-/* HikeDex — map, my location, offline shell (Step 1), hike recorder (Step 2), screens (Step 3)
+/* HikeDex — map + location (Step 1), recorder (Step 2), history screens (Step 3), waypoints (Step 4)
    Plain JavaScript, no build step. */
 (function () {
   'use strict';
@@ -41,7 +41,7 @@
   };
   const layerName = baseLayers[load(KEY_LAYER, 'Topo')] ? load(KEY_LAYER, 'Topo') : 'Topo';
   baseLayers[layerName].addTo(map);
-  L.control.layers(baseLayers, null, { position: 'topright' }).addTo(map);
+  const layersControl = L.control.layers(baseLayers, null, { position: 'topright' }).addTo(map);
   L.control.scale({ position: 'bottomleft', imperial: true, metric: true }).addTo(map);
 
   map.on('baselayerchange', (e) => save(KEY_LAYER, e.name));
@@ -305,8 +305,41 @@
     });
   }).catch((e) => console.warn('Recovery check failed', e));
 
-  // ---------- Screens: map / hike list / hike detail (Step 3) ----------
-  // Each screen has its own address (#/hikes, #/hike/<id>) so the Android back button works.
+  // ---------- Waypoints (Step 4) ----------
+  HD.Waypoints.init({
+    map, layersControl, toast,
+    getMyPos: () => lastPos ? { lat: lastPos.coords.latitude, lng: lastPos.coords.longitude } : null,
+    onShowOnMap: (ll) => {
+      following = false; setBtnState();
+      location.hash = '#/';
+      setTimeout(() => map.setView(ll, Math.max(map.getZoom(), 16)), 50);
+    }
+  });
+
+  function markHere() {
+    if (!lastPos) {
+      if (watchId === null) startWatching();
+      toast('Waiting for GPS — try again in a moment. Or press and hold the map to drop a pin anywhere.', 4000);
+      return;
+    }
+    const c = lastPos.coords;
+    HD.Waypoints.create({
+      lat: c.latitude, lng: c.longitude, alt: c.altitude == null ? null : c.altitude, acc: c.accuracy,
+      hikeId: recorder.state !== 'idle' ? recorder.hike.id : null
+    });
+  }
+  $('markBtn').addEventListener('click', markHere);
+  $('recMarkBtn').addEventListener('click', markHere);
+  // Press and hold on the map = drop a pin at that spot
+  map.on('contextmenu', (e) => HD.Waypoints.create({ lat: e.latlng.lat, lng: e.latlng.lng }));
+  $('placesBack').addEventListener('click', () => history.back());
+  // Hikes / Places tabs swap screens without stacking up back-button steps
+  document.querySelectorAll('[data-tab]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault(); location.replace(a.getAttribute('href'));
+  }));
+
+  // ---------- Screens: map / lists / details (Steps 3–4) ----------
+  // Each screen has its own address (#/hikes, #/hike/<id>, #/places, #/wp/<id>) so the Android back button works.
   HD.History.init({ toast });
   if (location.hash && location.hash !== '#') {
     // Opened straight to a sub-screen: put the map underneath it in the back-button history
@@ -314,11 +347,20 @@
     history.replaceState(null, '', location.pathname + location.search);
     history.pushState(null, '', h);
   }
-  function route() {
+  async function route() {
     const h = location.hash;
-    if (h.startsWith('#/hike/')) HD.History.showDetail(decodeURIComponent(h.slice(7)));
-    else if (h === '#/hikes') HD.History.showList();
-    else HD.History.hideAll();
+    if (!h.startsWith('#/wp/')) await HD.Waypoints.closeEditor();   // saves any waypoint changes
+    if (h.startsWith('#/wp/')) {
+      HD.Waypoints.showEditor(decodeURIComponent(h.slice(5)));      // opens on top of whatever screen is under it
+    } else if (h.startsWith('#/hike/')) {
+      HD.Waypoints.hidePlaces(); HD.History.showDetail(decodeURIComponent(h.slice(7)));
+    } else if (h === '#/hikes') {
+      HD.Waypoints.hidePlaces(); HD.History.showList();
+    } else if (h === '#/places') {
+      HD.History.hideAll(); HD.Waypoints.showPlaces();
+    } else {
+      HD.History.hideAll(); HD.Waypoints.hidePlaces();
+    }
   }
   window.addEventListener('hashchange', route);
   route();

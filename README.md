@@ -10,8 +10,8 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 | 1 | Map + my location, installable, offline app shell | ✅ Built |
 | 2 | Hike recorder (GPS track, live stats, saved on device) | ✅ Built |
 | 3 | Hike history + detail page (route map, stats, elevation chart) | ✅ Built |
-| 4 | Waypoints with notes/photos | ⏳ Next |
-| 5 | GPX import/export | — |
+| 4 | Waypoints with notes/photos | ✅ Built |
+| 5 | GPX import/export | ⏳ Next |
 | 6 | Offline map download for an area | — |
 | P2 | Group features (needs a backend) | — |
 
@@ -51,6 +51,22 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
   - **Rename**, and **Delete hike** (tap twice to confirm)
 - The **Android back button** works: detail → list → map
 
+### Waypoints (Step 4)
+- **Three ways to add one:**
+  - 📍 button on the map: marks where you're standing
+  - 📍 **Mark** in the recording panel: marks where you're standing and links the waypoint to that hike
+  - **Press and hold** anywhere on the map: drops a pin at that spot, e.g. to plan a trailhead or parking spot
+- **Each waypoint** has a name, a type, notes and photos. Location and elevation are filled in automatically. Pins dropped by press-and-hold have a **Look up** button for elevation, which needs internet and sends that one spot to Open-Meteo
+- **Types:** 🥾 Trailhead, 🅿️ Parking, ⛰️ Summit, 👀 Viewpoint, 💧 Water, ⛺ Campsite, 🔀 Junction, ⚠️ Hazard, 📍 Other. Picking a type renames an unnamed waypoint to match
+- **Photos:** 📷 Take photo or 🖼 From gallery (several at once). They're shrunk to 1600 px, roughly 200–400 KB each, and stored on the phone; originals stay in your gallery. Tap a photo to view it full screen or delete it
+- **Saving is automatic** when you leave: **Done** or the Android back button. **Delete waypoint** (tap twice) removes it
+- **Where they show up:**
+  - icons on the main map (tap one to open it; turn them on/off with the layers button → *Waypoints*)
+  - the hike's detail page, if they were marked during that hike
+  - **Places** tab next to Hikes: every waypoint, newest first, with photo, type and distance from you
+- **Legend** under each hike's map: route, start, finish, chart spot, plus the waypoint types on that hike
+- Deleting a hike **keeps** its waypoints; they just stop being linked to that hike
+
 ## Files (all in the repo root)
 | File | What it is |
 |------|-----------|
@@ -58,9 +74,10 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 | `styles.css` | Look and layout |
 | `app.js` | Map, GPS and screen logic |
 | `recorder.js` | Start/pause/finish, crash recovery, keep-screen-on |
-| `history.js` | Hike list, detail page, elevation chart, Fix elevation, rename/delete |
+| `history.js` | Hike list, detail page, elevation chart, Fix elevation, rename/delete, legend |
+| `waypoints.js` | Waypoints: map icons, editor, photos, Places list |
 | `stats.js` | Distance, moving time, pace, elevation math and GPS clean-up |
-| `db.js` | On-phone storage for hikes and GPS points |
+| `db.js` | On-phone storage for hikes, GPS points, waypoints and photos |
 | `sw.js` | Service worker: saves app files and map tiles for offline use |
 | `manifest.webmanifest` | Lets phones install it like an app |
 | `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | App icons |
@@ -75,7 +92,7 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 5. Wait 1–2 minutes. Your app is at **https://xsosaxdexx.github.io/HikeDex/** (use the same capital letters).
 
 ### Updating to a new version
-Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v4`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. Sometimes it takes two reopens.
+Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v5`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. Sometimes it takes two reopens.
 
 ## Testing on Android
 
@@ -101,6 +118,13 @@ Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–
 5. Press Android **back**: detail → list → map.
 6. Turn on Airplane mode: the list and detail pages still work. Map tiles show only for areas you've viewed before.
 
+### Step 4: waypoints
+1. On the map, tap 📍 → pick a type, add a note, then **Take photo** and **From gallery** → **Done**. An icon appears on the map.
+2. Press and hold somewhere else on the map → a new waypoint opens at that spot. Tap **Look up** for its elevation.
+3. Start a recording, walk a bit, tap **📍 Mark** → name it → **Done**. Recording keeps going. Finish and save: the hike page shows the waypoint on its map and in its list, plus the legend.
+4. **Hikes → Places**: all waypoints listed. Open one, tap a photo, try **Show on map**.
+5. Android **back** from the editor saves and returns to where you were.
+
 ## Known issues / platform limits
 - **The first open must be online**, so the map library (Leaflet, from unpkg.com) and app files can be saved.
 - **Keep the app open and on screen while recording.** Chrome stops giving GPS to web apps when the screen is off or you switch apps. If you do switch away briefly, recording continues when you come back, but that stretch becomes a straight line. Real screen-off tracking needs the Android app wrapper (Capacitor, planned), which would show a "recording" notification like Strava does.
@@ -108,6 +132,9 @@ Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–
 - **Battery Saver** mode may block the keep-screen-on feature. The ☀ chip disappears when that happens.
 - **Elevation**: phone GPS elevation is rough. **Fix elevation** uses 90 m ground data, which is usually better for total gain. It can slightly smooth over very steep, narrow features like cliffs or tight switchbacks.
 - **Hikes recorded before Step 3** show up in the list normally.
+- **Photos live only in this app's storage on your phone.** GPX export (Step 5) carries waypoints and notes but not photos. A full backup that includes photos is a possible later feature.
+- **Photo location**: the app uses the waypoint's spot, not the location stored in the photo, because Chrome on Android usually strips it.
+- The press-and-hold menu may differ on some Android browsers other than Chrome.
 - Map tiles come from free community servers (OpenStreetMap / OpenTopoMap). Normal personal use is fine. Bulk download for offline areas (Step 6) needs care with their usage rules.
 - **Location blocked?** Chrome: tap the icon left of the address → Permissions → Location → Allow. For the installed app: long-press the icon → App info → Permissions → Location.
 - **iPhone**: not a focus yet. The map works in Safari, but the recorder is untested there.

@@ -1,5 +1,6 @@
 /* HikeDex — Step 3: hike history list, hike detail page, elevation chart,
-   and "Fix elevation" (ground elevation from Open-Meteo).                 */
+   and "Fix elevation" (ground elevation from Open-Meteo).
+   Step 4: map legend + the hike's waypoints on its detail page.          */
 window.HD = window.HD || {};
 
 HD.History = (() => {
@@ -34,7 +35,7 @@ HD.History = (() => {
 
   let toast = (m) => console.log(m);
   let current = null;          // { hike, points, prof }
-  let dMap = null, dTrack = null, dStart = null, dEnd = null, dCursor = null;
+  let dMap = null, dTrack = null, dStart = null, dEnd = null, dCursor = null, dWpLayer = null;
 
   // ================= LIST =================
   async function showList() {
@@ -103,6 +104,7 @@ HD.History = (() => {
     dStart = L.circleMarker([0, 0], { radius: 7, color: '#fff', weight: 2, fillColor: '#2f8f4e', fillOpacity: 1 }).addTo(dMap);
     dEnd = L.circleMarker([0, 0], { radius: 7, color: '#fff', weight: 2, fillColor: '#222', fillOpacity: 1 }).addTo(dMap);
     dCursor = L.circleMarker([0, 0], { radius: 8, color: '#fff', weight: 3, fillColor: '#2b7cff', opacity: 0, fillOpacity: 0 }).addTo(dMap);
+    dWpLayer = L.layerGroup().addTo(dMap);
   }
 
   async function showDetail(id) {
@@ -112,18 +114,48 @@ HD.History = (() => {
     const points = await HD.db.pointsFor(id);
     $('detailView').classList.remove('hidden');
     $('detailView').scrollTop = 0;
-    current = { hike, points };
+    current = { hike, points, wps: await HD.db.waypointsFor(id) };
     renderDetail();
+    renderWaypoints();
 
     ensureMap();
     const segs = segmentsOf(points);
     dTrack.setLatLngs(segs);
+    dCursor.setStyle({ opacity: 0, fillOpacity: 0 });
+    dWpLayer.clearLayers();
+    for (const w of current.wps) {
+      L.marker([w.lat, w.lng], { icon: HD.Waypoints.icon(w.type, 28), title: w.name })
+        .on('click', () => { location.hash = '#/wp/' + encodeURIComponent(w.id); })
+        .addTo(dWpLayer);
+    }
     const flat = segs.flat();
     if (flat.length) {
       dStart.setLatLng(flat[0]); dEnd.setLatLng(flat[flat.length - 1]);
       setTimeout(() => { dMap.invalidateSize(); dMap.fitBounds(L.latLngBounds(flat), { padding: [24, 24], maxZoom: 17 }); }, 60);
     }
   }
+  /** Legend under the map + list of this hike's waypoints */
+  function renderWaypoints() {
+    const wps = (current.wps || []).slice().sort((a, b) => a.createdAt - b.createdAt);
+    const types = [...new Set(wps.map((w) => w.type))];
+    $('dLegend').innerHTML =
+      `<span><i class="lg-line"></i>Route</span>` +
+      `<span><i class="lg-dot" style="background:#2f8f4e"></i>Start</span>` +
+      `<span><i class="lg-dot" style="background:#222"></i>Finish</span>` +
+      `<span><i class="lg-dot" style="background:#2b7cff"></i>Chart spot (drag the chart)</span>` +
+      types.map((t) => `<span>${HD.Waypoints.typeOf(t).icon} ${HD.Waypoints.typeOf(t).label}</span>`).join('');
+    $('dWpWrap').classList.toggle('hidden', !wps.length);
+    $('dWpList').innerHTML = wps.map((w) => {
+      const t = HD.Waypoints.typeOf(w.type);
+      const note = (w.notes || '').trim();
+      return `<li><a class="place-row" href="#/wp/${encodeURIComponent(w.id)}">
+        <span class="pl-pic pl-icon">${t.icon}</span>
+        <span class="pl-text"><span class="hr-name">${esc(w.name)}</span>
+        <span class="hr-date">${t.label} · ${timeStr(w.createdAt)}${w.alt != null ? ' · ' + ft(w.alt) + ' ft' : ''}</span>
+        ${note ? `<span class="hr-date">${esc(note.length > 80 ? note.slice(0, 80) + '…' : note)}</span>` : ''}</span></a></li>`;
+    }).join('');
+  }
+
   function hideDetail() { $('detailView').classList.add('hidden'); current = null; }
 
   function renderDetail() {

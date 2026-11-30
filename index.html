@@ -34,6 +34,7 @@
     <button id="recBtn" class="fab rec" aria-label="Record a hike" title="Record a hike">
       <span class="rec-dot" aria-hidden="true"></span>
     </button>
+    <button id="markBtn" class="fab mark" aria-label="Mark a waypoint here" title="Mark a waypoint here">📍</button>
     <button id="locateBtn" class="fab" aria-label="Show my location" title="Show my location">
       <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
         <circle cx="12" cy="12" r="4" fill="currentColor"/>
@@ -70,6 +71,7 @@
     </div>
     <div class="rec-actions">
       <button id="pauseBtn" class="btn">Pause</button>
+      <button id="recMarkBtn" class="btn">📍 Mark</button>
       <button id="stopBtn" class="btn danger">Finish</button>
     </div>
   </section>
@@ -80,6 +82,7 @@
       <button id="listBack" class="back" aria-label="Back to map">‹ Map</button>
       <h1>My hikes</h1>
     </div>
+    <div class="seg tabs"><a class="on" href="#/hikes" data-tab>Hikes</a><a href="#/places" data-tab>Places</a></div>
     <div id="totals" class="totals"></div>
     <ul id="hikeList" class="hike-list"></ul>
   </section>
@@ -98,7 +101,9 @@
     </div>
     <p id="dDate" class="d-date"></p>
     <div id="detailMap" class="detail-map"></div>
+    <div id="dLegend" class="legend"></div>
     <div id="dStats" class="d-stats"></div>
+
 
     <h2 class="d-h2">Elevation</h2>
     <canvas id="eleChart" class="ele-chart"></canvas>
@@ -110,8 +115,64 @@
     <p id="eleNote" class="ele-note"></p>
     <button id="fixEleBtn" class="btn wide">Fix elevation</button>
 
+    <div id="dWpWrap" class="hidden">
+      <h2 class="d-h2">Waypoints</h2>
+      <ul id="dWpList" class="hike-list"></ul>
+    </div>
+
     <button id="deleteBtn" class="btn wide danger-text">Delete hike</button>
   </section>
+
+  <!-- Step 4: places (all waypoints) -->
+  <section id="placesView" class="view hidden" aria-label="My places">
+    <div class="view-head">
+      <button id="placesBack" class="back" aria-label="Back to map">‹ Map</button>
+      <h1>My places</h1>
+    </div>
+    <div class="seg tabs"><a href="#/hikes" data-tab>Hikes</a><a class="on" href="#/places" data-tab>Places</a></div>
+    <ul id="placeList" class="hike-list"></ul>
+  </section>
+
+  <!-- Step 4: waypoint editor -->
+  <section id="wpView" class="view wp-view hidden" aria-label="Waypoint">
+    <div class="view-head">
+      <h1 id="wpTitle">Waypoint</h1>
+      <button id="wpDone" class="btn small primary">Done</button>
+    </div>
+    <label class="field">Name
+      <input id="wpName" type="text" maxlength="80" autocomplete="off">
+    </label>
+    <div class="field">Type</div>
+    <div id="wpTypes" class="type-grid"></div>
+    <label class="field">Notes
+      <textarea id="wpNotes" rows="4" placeholder="Trail conditions, directions, what you saw…"></textarea>
+    </label>
+    <div class="field">Photos <span id="wpPhotoCount"></span></div>
+    <div id="wpPhotos" class="photo-grid"></div>
+    <div class="photo-btns">
+      <label class="btn">📷 Take photo<input id="wpCamera" type="file" accept="image/*" capture="environment" hidden></label>
+      <label class="btn">🖼 From gallery<input id="wpGallery" type="file" accept="image/*" multiple hidden></label>
+    </div>
+    <div class="wp-info">
+      <div><span class="dlabel">Location (tap to copy)</span><span id="wpCoords" class="mono"></span></div>
+      <div><span class="dlabel">Elevation</span><span id="wpEle"></span>
+        <button id="wpEleBtn" class="link-btn hidden">Look up (needs internet)</button></div>
+      <div id="wpMeta" class="dlabel"></div>
+      <a id="wpHikeLink" class="pl-hike hidden" href="#"></a>
+    </div>
+    <button id="wpShowMap" class="btn wide">Show on map</button>
+    <button id="wpDelete" class="btn wide danger-text">Delete waypoint</button>
+  </section>
+
+  <!-- Full-screen photo viewer -->
+  <div id="photoViewer" class="photo-viewer hidden">
+    <img id="pvImg" alt="Waypoint photo">
+    <div class="pv-bar">
+      <span id="pvCount"></span>
+      <button id="pvDelete" class="btn small danger">Delete photo</button>
+      <button id="pvClose" class="btn small">Close</button>
+    </div>
+  </div>
 
   <!-- Pop-up dialog (save / recover) -->
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
@@ -140,6 +201,7 @@
   <script src="db.js"></script>
   <script src="stats.js"></script>
   <script src="recorder.js"></script>
+  <script src="waypoints.js"></script>
   <script src="history.js"></script>
   <script src="app.js"></script>
 </body>
