@@ -76,6 +76,10 @@ HD.db = (() => {
     async getHike(id)   { return req((await store('hikes')).get(id)); },
     async allHikes()    { return req((await store('hikes')).getAll()); },
     async addPoint(p)   { return req((await store('points', 'readwrite')).add(p)); },
+    /** Add many GPS points in one go (used by GPX import). */
+    addPoints(list) {
+      return txn(['points'], (t) => { const os = t.objectStore('points'); for (const p of list) os.add(p); });
+    },
     async pointsFor(id) { return req((await store('points')).index('hikeId').getAll(id)); },
 
     /** Delete a hike and its GPS points. Its waypoints are kept (they just stop being linked to the hike). */

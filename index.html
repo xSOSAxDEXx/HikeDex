@@ -83,6 +83,11 @@
       <h1>My hikes</h1>
     </div>
     <div class="seg tabs"><a class="on" href="#/hikes" data-tab>Hikes</a><a href="#/places" data-tab>Places</a></div>
+    <div class="tool-row">
+      <button id="importBtn" class="btn small">⬆ Import GPX</button>
+      <button id="exportAllBtn" class="btn small">⬇ Export all</button>
+      <input id="importFile" type="file" multiple hidden>
+    </div>
     <div id="totals" class="totals"></div>
     <ul id="hikeList" class="hike-list"></ul>
   </section>
@@ -120,6 +125,7 @@
       <ul id="dWpList" class="hike-list"></ul>
     </div>
 
+    <button id="exportHikeBtn" class="btn wide">⬇ Export GPX</button>
     <button id="deleteBtn" class="btn wide danger-text">Delete hike</button>
   </section>
 
@@ -203,6 +209,7 @@
   <script src="recorder.js"></script>
   <script src="waypoints.js"></script>
   <script src="history.js"></script>
+  <script src="gpx.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

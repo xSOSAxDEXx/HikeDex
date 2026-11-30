@@ -42,14 +42,15 @@ HD.History = (() => {
     hideDetail();
     $('listView').classList.remove('hidden');
     const hikes = (await HD.db.allHikes()).filter((h) => h.status === 'saved').sort((a, b) => b.startedAt - a.startedAt);
+    const done = hikes.filter((h) => h.kind !== 'route');   // planned routes don't count toward totals
 
     // Totals
     const yr = new Date().getFullYear();
     const sum = (list) => list.reduce((a, h) => {
       a.n++; a.d += h.stats.distM; a.t += h.stats.movingMs; a.g += elev(h).gainM; return a;
     }, { n: 0, d: 0, t: 0, g: 0 });
-    const year = sum(hikes.filter((h) => new Date(h.startedAt).getFullYear() === yr));
-    const all = sum(hikes);
+    const year = sum(done.filter((h) => new Date(h.startedAt).getFullYear() === yr));
+    const all = sum(done);
     const totalsRow = (label, x) => `
       <div class="tot-row"><span class="tot-label">${label}</span>
         <span><b>${x.n}</b> hikes</span><span><b>${mi(x.d)}</b> mi</span>
@@ -62,9 +63,10 @@ HD.History = (() => {
     }
     $('hikeList').innerHTML = hikes.map((h) => `
       <li><a class="hike-row" href="#/hike/${encodeURIComponent(h.id)}">
-        <span class="hr-name">${esc(h.name)}</span>
-        <span class="hr-date">${dateStr(h.startedAt)} · ${timeStr(h.startedAt)}</span>
-        <span class="hr-stats"><b>${mi(h.stats.distM)}</b> mi · ${dur(h.stats.movingMs)} · ↑ ${ft(elev(h).gainM)} ft</span>
+        <span class="hr-name">${h.kind === 'route' ? '<span class="badge-route">Route</span> ' : ''}${esc(h.name)}</span>
+        <span class="hr-date">${h.kind === 'route' ? 'Planned route · imported ' + dateStr(h.startedAt)
+          : dateStr(h.startedAt) + ' · ' + timeStr(h.startedAt) + (h.imported ? ' · imported' : '')}</span>
+        <span class="hr-stats"><b>${mi(h.stats.distM)}</b> mi${h.kind === 'route' ? '' : ' · ' + dur(h.stats.movingMs)} · ↑ ${ft(elev(h).gainM)} ft</span>
       </a></li>`).join('');
   }
   const hideList = () => $('listView').classList.add('hidden');
@@ -168,14 +170,17 @@ HD.History = (() => {
     const mph = s.movingMs > 0 ? (s.distM / M_PER_MI) / (s.movingMs / 3600000) : 0;
 
     $('dName').textContent = hike.name;
-    $('dDate').textContent = `${dateStr(hike.startedAt)} · ${timeStr(hike.startedAt)} – ${timeStr(hike.endedAt)}`;
+    const isRoute = hike.kind === 'route';
+    $('dDate').textContent = isRoute
+      ? `Planned route (no times) · imported ${dateStr(hike.startedAt)}${hike.imported ? ' from ' + hike.imported.file : ''}`
+      : `${dateStr(hike.startedAt)} · ${timeStr(hike.startedAt)} – ${timeStr(hike.endedAt)}${hike.imported ? ' · imported from ' + hike.imported.file : ''}`;
     const cell = (v, l) => `<div class="dcell"><span class="dval">${v}</span><span class="dlabel">${l}</span></div>`;
     $('dStats').innerHTML = [
       cell(mi(s.distM), 'Miles'),
-      cell(dur(s.movingMs, true), 'Moving time'),
-      cell(dur(s.elapsedMs, true), 'Total time'),
-      cell(pace(s.movingMs, s.distM), 'Pace /mi'),
-      cell(mph ? mph.toFixed(1) : '–', 'Avg mph'),
+      cell(isRoute ? '–' : dur(s.movingMs, true), 'Moving time'),
+      cell(isRoute ? '–' : dur(s.elapsedMs, true), 'Total time'),
+      cell(isRoute ? '–' : pace(s.movingMs, s.distM), 'Pace /mi'),
+      cell(!isRoute && mph ? mph.toFixed(1) : '–', 'Avg mph'),
       cell(s.points.toLocaleString(), 'GPS points'),
       cell(ft(e.gainM), 'Gain ft'),
       cell(ft(e.lossM), 'Loss ft'),

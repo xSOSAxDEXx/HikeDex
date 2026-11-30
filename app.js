@@ -341,6 +341,7 @@
   // ---------- Screens: map / lists / details (Steps 3–4) ----------
   // Each screen has its own address (#/hikes, #/hike/<id>, #/places, #/wp/<id>) so the Android back button works.
   HD.History.init({ toast });
+  HD.GPX.init({ toast });                                          // Step 5: GPX import/export
   if (location.hash && location.hash !== '#') {
     // Opened straight to a sub-screen: put the map underneath it in the back-button history
     const h = location.hash;

@@ -314,3 +314,7 @@ body.recording .fab.mark { display: none; }          /* use Mark in the panel wh
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .lg-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.25); }
 .lg-line { width: 18px; height: 4px; border-radius: 2px; background: #e0352b; }
+
+/* ---------- Step 5: GPX ---------- */
+.tool-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.badge-route { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; background: #6a5acd; border-radius: 6px; padding: 1px 6px; vertical-align: 2px; }

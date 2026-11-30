@@ -11,8 +11,8 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 | 2 | Hike recorder (GPS track, live stats, saved on device) | ✅ Built |
 | 3 | Hike history + detail page (route map, stats, elevation chart) | ✅ Built |
 | 4 | Waypoints with notes/photos | ✅ Built |
-| 5 | GPX import/export | ⏳ Next |
-| 6 | Offline map download for an area | — |
+| 5 | GPX import/export | ✅ Built |
+| 6 | Offline map download for an area | ⏳ Next |
 | P2 | Group features (needs a backend) | — |
 
 ## Features
@@ -67,6 +67,18 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 - **Legend** under each hike's map: route, start, finish, chart spot, plus the waypoint types on that hike
 - Deleting a hike **keeps** its waypoints; they just stop being linked to that hike
 
+### GPX import / export (Step 5)
+GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, Strava, CalTopo…) use to swap tracks and waypoints.
+- **Export one hike:** hike page → **⬇ Export GPX**. The file has the route (a new segment after each pause), times, elevation (whichever source is selected: ground data or GPS), and that hike's waypoints with names, notes and types
+- **Export everything:** Hikes → **⬇ Export all** puts every hike, route and waypoint into one file. Use it as a backup; photos are not included because GPX can't hold them
+- **Where the file goes:** Android's share menu if Chrome offers it for GPX files, otherwise your **Downloads** folder. Then open it in Gaia, Garmin Connect, Drive, email, etc.
+- **Import:** Hikes → **⬆ Import GPX** → pick one or more files:
+  - **Recorded tracks** (with times) become hikes with full stats and count in your totals. Pauses/segments are kept
+  - **Planned routes** (no times, like most AllTrails downloads) become **Route** entries (purple tag). They show the map, distance, elevation and chart, but no times, and don't count in totals
+  - **Waypoints** become Places. The type is guessed from the file's symbol or name (e.g. "Trailhead", "Drinking Water", "Summit"). If the file has a single track, its waypoints are linked to it
+  - **Duplicates are skipped** (same start time and distance, or same waypoint name within 16 ft), so re-importing a backup is safe
+  - Importing a single hike opens its page; otherwise you get a summary message
+
 ## Files (all in the repo root)
 | File | What it is |
 |------|-----------|
@@ -76,6 +88,7 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 | `recorder.js` | Start/pause/finish, crash recovery, keep-screen-on |
 | `history.js` | Hike list, detail page, elevation chart, Fix elevation, rename/delete, legend |
 | `waypoints.js` | Waypoints: map icons, editor, photos, Places list |
+| `gpx.js` | GPX export (one hike / everything) and import (tracks, routes, waypoints) |
 | `stats.js` | Distance, moving time, pace, elevation math and GPS clean-up |
 | `db.js` | On-phone storage for hikes, GPS points, waypoints and photos |
 | `sw.js` | Service worker: saves app files and map tiles for offline use |
@@ -92,7 +105,7 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 5. Wait 1–2 minutes. Your app is at **https://xsosaxdexx.github.io/HikeDex/** (use the same capital letters).
 
 ### Updating to a new version
-Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v5`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. Sometimes it takes two reopens.
+Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v6`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. Sometimes it takes two reopens.
 
 ## Testing on Android
 
@@ -125,6 +138,12 @@ Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–
 4. **Hikes → Places**: all waypoints listed. Open one, tap a photo, try **Show on map**.
 5. Android **back** from the editor saves and returns to where you were.
 
+### Step 5: GPX
+1. Open a hike → **⬇ Export GPX**. Either the share menu opens, or the file lands in Downloads. Open it in Gaia/Garmin or email it to yourself to confirm.
+2. Hikes → **⬇ Export all** → a backup file with everything.
+3. Download a GPX from AllTrails, Gaia or Garmin Connect → Hikes → **⬆ Import GPX** → pick it. A recorded hike shows times and stats; an AllTrails route shows with a purple **Route** tag.
+4. Import your backup file again: it should say everything was already saved.
+
 ## Known issues / platform limits
 - **The first open must be online**, so the map library (Leaflet, from unpkg.com) and app files can be saved.
 - **Keep the app open and on screen while recording.** Chrome stops giving GPS to web apps when the screen is off or you switch apps. If you do switch away briefly, recording continues when you come back, but that stretch becomes a straight line. Real screen-off tracking needs the Android app wrapper (Capacitor, planned), which would show a "recording" notification like Strava does.
@@ -135,6 +154,9 @@ Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–
 - **Photos live only in this app's storage on your phone.** GPX export (Step 5) carries waypoints and notes but not photos. A full backup that includes photos is a possible later feature.
 - **Photo location**: the app uses the waypoint's spot, not the location stored in the photo, because Chrome on Android usually strips it.
 - The press-and-hold menu may differ on some Android browsers other than Chrome.
+- **Import picker shows all files**, not only .gpx, on purpose: Android often greys out .gpx files when a picker is restricted to them. Non-GPX files are rejected with a message.
+- Imported elevation gain is computed by HikeDex (3 m dead-band), so it can differ a little from what Garmin or Gaia show for the same track.
+- Following a planned route on the main map while hiking is not built yet; it's a candidate for later.
 - Map tiles come from free community servers (OpenStreetMap / OpenTopoMap). Normal personal use is fine. Bulk download for offline areas (Step 6) needs care with their usage rules.
 - **Location blocked?** Chrome: tap the icon left of the address → Permissions → Location → Allow. For the installed app: long-press the icon → App info → Permissions → Location.
 - **iPhone**: not a focus yet. The map works in Safari, but the recorder is untested there.
