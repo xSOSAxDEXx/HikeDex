@@ -14,8 +14,9 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 | 5 | GPX import/export | ✅ Built |
 | 6 | Offline map download for an area | ✅ Built |
 | P2.1 | Groups: create / join by invite code or link (Supabase) | ✅ Built |
-| P2.2 | Live group locations on the map (on/off switch) | ⏳ Next |
-| P2.3–5 | Chat & quick statuses, shared routes, safety alerts | — |
+| P2.2 | Live group locations on the map (on/off switch) | ✅ Built |
+| P2.3 | Chat & quick statuses ("At summit", "Need help"…) | ⏳ Next |
+| P2.4–5 | Shared routes & meeting points, safety alerts | — |
 
 ## Features
 
@@ -96,6 +97,14 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
 **Backend:** Supabase, free plan, project `HikeDex` (us-east-2). The database setup is in `supabase/setup.sql` (also saved as a snippet in the Supabase SQL Editor); the public connection settings are in `config.js`.
 - **Hybrid design:** every group message is a small packet (`id, groupId, from, ts, kind, body`). Today packets travel through Supabase; later a **Meshtastic** LoRa radio can be added as a second route for no-signal areas, without changing the rest of the app
 - **Step 1 (built):** **👥** button → enter your name → **Create** a group (you get a 6-character invite code) or **Join** with a code. **Share invite link** opens Android's share menu with a link like `…/HikeDex/#/join/K7P2QX`. You'll see the member list, and can change your name or **Leave group** (tap twice; the group is deleted when its last member leaves). The 👥 button turns green while you're in a group
+- **Step 2 (built): live locations.** When you're in a group, a **Sharing OFF / ON** switch appears at the top left of the map:
+  - **Off by default.** Tap to turn on; the green pulsing light means your position is being shared. It turns itself **off after 12 hours**. If the app closes while sharing, it stays on when reopened, with a message saying so
+  - While on, your position goes to the group **every 15 s when you're moving (10 m+)** and **every 60 s when you're stopped**. The **screen stays on** (dim it), because Chrome stops GPS when the screen turns off
+  - **Group members** show on your map as colored circles with their initial and name. After 3 minutes without an update they turn grey and show "x min" since their last update. **Tap one** for distance from you, elevation and last update time
+  - You see others **even when your own sharing is off** (seeing isn't sharing)
+  - Someone who opens the app mid-hike sees everyone right away, because the server keeps each sharer's latest position
+  - Turning sharing off removes your dot from everyone's map and deletes your saved position
+  - Layers menu → **Group members** hides the dots
 - **Sign-in is invisible:** each phone gets a private anonymous account. No email or password
 - **Security:** Row Level Security, so only members can see a group, its messages and locations; live channels are private to members (tested locally and on the live server)
 - **Keeping the free server awake:** a GitHub Action (`.github/workflows/keep-supabase-awake.yml`) pings it every 3 days, because free Supabase projects pause after a week of inactivity. You can also run it by hand: GitHub repo → **Actions** → *Keep Supabase awake* → **Run workflow**
@@ -113,6 +122,7 @@ GPX is the standard file that hiking and GPS apps (Gaia GPS, Garmin, AllTrails, 
 | `gpx.js` | GPX export (one hike / everything) and import (tracks, routes, waypoints) |
 | `offline.js` | Offline maps: USGS layers, area/route downloads, progress, manager, auto-switch |
 | `group.js` | Group hiking: sign-in, create/join/leave, invite links, members |
+| `live.js` | Live locations: sharing switch, sending, member dots on the map |
 | `config.js` | Supabase project address + public (publishable) key |
 | `supabase/setup.sql` | Database tables, security rules and server functions (run once in Supabase) |
 | `stats.js` | Distance, moving time, pace, elevation math and GPS clean-up |
@@ -131,7 +141,7 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 5. Wait 1–2 minutes. Your app is at **https://xsosaxdexx.github.io/HikeDex/** (use the same capital letters).
 
 ### Updating to a new version
-Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v10`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
+Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v11`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
 
 ## Testing on Android
 
@@ -169,6 +179,14 @@ Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–
 2. Hikes → **⬇ Export all** → a backup file with everything.
 3. Download a GPX from AllTrails, Gaia or Garmin Connect → Hikes → **⬆ Import GPX** → pick it. A recorded hike shows times and stats; an AllTrails route shows with a purple **Route** tag.
 4. Import your backup file again: it should say everything was already saved.
+
+### Phase 2: live locations
+1. Both phones: reopen the app and make sure both are in the same group (👥).
+2. Phone A: tap **Sharing OFF** → it turns green, **Sharing ON**.
+3. Phone B: within a few seconds, A's colored dot and name appear on the map, with a message "… is sharing their location".
+4. Walk around with phone A: B's dot for A should move every ~15 s.
+5. Tap A's dot on phone B: you'll see distance, elevation and how recent the update is.
+6. Phone A: tap **Sharing ON** to turn it off. A's dot disappears from B ("… stopped sharing").
 
 ### Step 6: offline maps
 1. Reopen the app: the map should now look like a USGS topo quad (layers menu shows USGS Topo selected).

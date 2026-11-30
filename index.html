@@ -31,6 +31,14 @@
     </span>
   </header>
 
+  <!-- Phase 2 step 2: live location sharing switch (only shown when you're in a group) -->
+  <div id="shareBar" class="share-bar hidden">
+    <button id="shareToggle" class="share-toggle" aria-label="Turn location sharing on or off">
+      <span class="share-led"></span>
+      <span class="share-text"><b id="shareTitle">Sharing OFF</b><span id="shareSub"></span></span>
+    </button>
+  </div>
+
   <div class="fab-stack">
     <button id="recBtn" class="fab rec" aria-label="Record a hike" title="Record a hike">
       <span class="rec-dot" aria-hidden="true"></span>
@@ -296,6 +304,7 @@
   <script src="config.js"></script>
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin=""></script>
   <script src="group.js"></script>
+  <script src="live.js"></script>
   <script src="offline.js"></script>
   <script src="app.js"></script>
 </body>
