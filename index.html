@@ -123,9 +123,9 @@
 
   <!-- Active hike: GPS screen -->
   <section id="navHud" class="nav-hud hidden" aria-label="Active hike">
-    <div class="nav-top">
+    <div id="navTop" class="nav-top">
       <button id="navExit" class="nav-round" aria-label="Leave GPS screen">‹</button>
-      <div class="nav-on">
+      <div id="navOn" class="nav-on">
         <span id="navOnLabel" class="nav-on-label">You’re on</span>
         <span id="navOnName" class="nav-on-name"></span>
         <span id="navOnAlso" class="nav-on-also"></span>
@@ -137,7 +137,8 @@
     <div id="navJunction" class="nav-junction hidden"></div>
     <div id="navOff" class="nav-off hidden"><span id="navOffArrow" class="nav-off-arrow">⬆</span><span id="navOffText">Off route</span></div>
     <button id="navRecenter" class="nav-recenter hidden">◎ Re-center</button>
-    <div class="nav-bottom">
+    <div id="navBottom" class="nav-bottom">
+      <button id="navToggle" class="nav-toggle" aria-label="Hide stats panel"><span class="nav-grip"></span><span id="navMini" class="nav-mini"></span><span class="nav-chev">▾</span></button>
       <div id="navProg" class="nav-prog hidden">
         <div class="nav-prog-head"><b id="navProgName"></b><span id="navProgDone"></span></div>
         <div class="goal-bar"><span id="navProgBar" style="width:0%"></span></div>

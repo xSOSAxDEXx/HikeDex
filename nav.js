@@ -379,14 +379,36 @@ out body qt;`;
     } else arrow.setLatLng(ll);
   }
 
+  /** Middle of the map area you can actually see (between the top boxes and the bottom panel). */
+  function visibleMiddleY() {
+    let top = 0;
+    for (const id of ['navTop', 'navJunction', 'navOff']) {
+      const el = $(id); if (el && !el.classList.contains('hidden')) top = Math.max(top, el.getBoundingClientRect().bottom);
+    }
+    const bot = $('navBottom').getBoundingClientRect().top || window.innerHeight;
+    return bot > top + 40 ? (top + bot) / 2 : window.innerHeight / 2;
+  }
+
   function centerOn(ll, animate) {
     if (!following || !ll) return;
     const z = o.map.getZoom();
-    if (facing === 'heading' && heading != null) {
-      // Put you in the lower part of the screen so you see more of what's ahead
-      const p = o.map.project([ll.lat, ll.lng], z), off = window.innerHeight * 0.2;
-      o.map.setView(o.map.unproject(p.add([Math.sin(heading * RAD) * off, -Math.cos(heading * RAD) * off]), z), z, { animate: false });
-    } else o.map.setView([ll.lat, ll.lng], z, { animate: !!animate });
+    // The map's middle is the screen's middle; shift it so YOUR dot lands in the middle of the visible area
+    const dy = visibleMiddleY() - window.innerHeight / 2;           // + = dot below screen middle
+    const h = facing === 'heading' && heading != null ? heading * RAD : 0;
+    const p = o.map.project([ll.lat, ll.lng], z);
+    const c = o.map.unproject(p.add([dy * Math.sin(h), -dy * Math.cos(h)]), z);
+    o.map.setView(c, z, { animate: !!animate && !h });
+  }
+
+  function placeRecenter() {
+    const b = $('navBottom').getBoundingClientRect();
+    $('navRecenter').style.bottom = (window.innerHeight - b.top + 12) + 'px';
+  }
+  function setCollapsed(on) {
+    $('navBottom').classList.toggle('collapsed', on); save('hd:navCollapsed', on);
+    $('navToggle').setAttribute('aria-label', on ? 'Show stats panel' : 'Hide stats panel');
+    placeRecenter();
+    requestAnimationFrame(() => centerOn(o.getPos()));
   }
 
   function frame() {
@@ -524,6 +546,9 @@ out body qt;`;
     $('navStatus').textContent = rec.state === 'idle' ? 'Not recording' : paused ? '❚❚ Paused' : '● Recording · ' + fmtDur(rec.elapsedMs());
     $('navStatus').classList.toggle('paused', paused);
     $('navPause').textContent = paused ? '▶ Resume' : '❚❚ Pause';
+    $('navMini').textContent = `${(st.distM / MI).toFixed(2)} mi · ${fmtDur(st.movingMs)} moving · ↑ ${ftStr(st.gainM)} ft` +
+      (route && route.at ? ` · ${(Math.max(0, route.total - route.at.s) / MI).toFixed(2)} mi left` : '');
+    placeRecenter();
     drawProfile();
   }
   const fmtDur = (ms) => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return `${h}:${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
@@ -675,6 +700,10 @@ out body qt;`;
     if (rid && o.recorder.state !== 'idle') { route = await loadRoute(rid); setRouteLine(); }
 
     $('navExit').addEventListener('click', () => history.back());
+    $('navToggle').addEventListener('click', () => setCollapsed(!$('navBottom').classList.contains('collapsed')));
+    if (load('hd:navCollapsed', false)) $('navBottom').classList.add('collapsed');
+    // Tap the trail-name box to (re)load trail names for where you are
+    $('navOn').addEventListener('click', () => { if (!onWay) ensureTrails(route, o.getPos()); });
     $('navFacingBtn').addEventListener('click', async () => {
       if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
         try { await DeviceOrientationEvent.requestPermission(); } catch { /* iPhone said no */ }

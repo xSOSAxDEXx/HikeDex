@@ -686,3 +686,15 @@ body.nav .leaflet-bottom { bottom: 0; }
 .nav-trail-row .dlabel { text-transform: none; letter-spacing: 0; font-size: 13px; }
 .nav-sheet-acts { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
 .nav-sheet-acts .btn { min-height: 54px; font-size: 17px; font-weight: 700; }
+/* GPS screen: collapsible bottom panel */
+.nav-bottom { padding-top: 0; }
+.nav-toggle { display: flex; align-items: center; gap: 8px; width: calc(100% + 24px); margin: 0 -12px 4px; padding: 10px 14px 6px;
+  border: none; background: none; color: #1d2a21; position: relative; }
+.nav-grip { position: absolute; left: 50%; top: 5px; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: #c9d1c9; }
+.nav-mini { flex: 1; text-align: left; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; padding-top: 6px; visibility: hidden; }
+.nav-chev { font-size: 18px; color: #6b766e; padding-top: 6px; margin-left: auto; transition: transform 0.2s; }
+.nav-bottom.collapsed .nav-mini { visibility: visible; }
+.nav-bottom.collapsed .nav-chev { transform: rotate(180deg); }
+.nav-bottom.collapsed > :not(.nav-toggle):not(.nav-acts) { display: none !important; }
+.nav-bottom.collapsed .nav-big { min-height: 48px; }
+.nav-on { cursor: pointer; }

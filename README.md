@@ -46,6 +46,8 @@ The app opens on **Home**, your hiker profile, with a tab bar along the bottom:
    - **Off route** (red, with a buzz): shows when you're more than ~150 ft from the route for 3 GPS readings. The arrow points back to the route.
    - **Mini elevation profile** with a blue "you are here" dot; the climbed part is shaded.
    - Big stats (miles, moving time, gain, elevation) and big **Pause / Mark / Finish** buttons.
+   - **Tap the handle** at the top of the bottom panel to shrink it to one summary line plus Pause / Mark / Finish; tap again to open it. Your arrow always sits in the middle of the map area you can see.
+   - Trail names box says *not loaded*? Tap it (with signal) to try loading them again.
    - **Compass button** (top right): **Heading up** turns the map so the way you face is up, with you low on the screen to see more ahead. **North up** keeps north at the top with a heading arrow; there you can drag the map, then tap **◎ Re-center**.
 4. **‹** (top left) leaves the GPS screen; recording keeps going.
 
@@ -246,7 +248,7 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 5. Wait 1–2 minutes. Your app is at **https://xsosaxdexx.github.io/HikeDex/** (use the same capital letters).
 
 ### Updating to a new version
-Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v23`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
+Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v24`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
 
 ## Testing on Android
 
