@@ -9,16 +9,21 @@ HD.Waypoints = (() => {
   'use strict';
 
   const TYPES = {
-    trailhead: { label: 'Trailhead', icon: '🥾' },
-    parking:   { label: 'Parking',   icon: '🅿️' },
-    summit:    { label: 'Summit',    icon: '⛰️' },
-    viewpoint: { label: 'Viewpoint', icon: '👀' },
-    water:     { label: 'Water',     icon: '💧' },
-    campsite:  { label: 'Campsite',  icon: '⛺' },
-    junction:  { label: 'Junction',  icon: '🔀' },
-    hazard:    { label: 'Hazard',    icon: '⚠️' },
-    other:     { label: 'Other',     icon: '📍' }
+    trailhead: { label: 'Trailhead', ic: 'boot',       color: '#7a5230' },
+    parking:   { label: 'Parking',   ic: 'parking',    color: '#2f5f86' },
+    summit:    { label: 'Summit',    ic: 'mountain',   color: '#24452f' },
+    viewpoint: { label: 'Viewpoint', ic: 'binoculars', color: '#6b4fa0' },
+    water:     { label: 'Water',     ic: 'drop',       color: '#2878b8' },
+    campsite:  { label: 'Campsite',  ic: 'tent',       color: '#c26a1b' },
+    junction:  { label: 'Junction',  ic: 'signpost',   color: '#56605a' },
+    hazard:    { label: 'Hazard',    ic: 'warning',    color: '#b5381f' },
+    other:     { label: 'Other',     ic: 'pin',        color: '#2f6b43' }
   };
+  // icon = small line icon (HTML); badge = icon on the type's colored disc
+  for (const t of Object.values(TYPES)) {
+    t.icon = HD.I(t.ic);
+    t.badge = `<span class="type-dot" style="--c:${t.color}">${HD.I(t.ic)}</span>`;
+  }
   const typeOf = (t) => TYPES[t] || TYPES.other;
   const PHOTO_MAX = 1600, THUMB_MAX = 320;
   const FT_PER_M = 3.28084;
@@ -29,7 +34,7 @@ HD.Waypoints = (() => {
   function icon(type, size = 32) {
     return L.divIcon({
       className: 'wp-icon',
-      html: `<span style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.55)}px">${typeOf(type).icon}</span>`,
+      html: `<span style="width:${size}px;height:${size}px;--c:${typeOf(type).color}">${typeOf(type).icon}</span>`,
       iconSize: [size, size], iconAnchor: [size / 2, size / 2]
     });
   }
@@ -86,7 +91,7 @@ HD.Waypoints = (() => {
     $('wpName').value = w.name;
     $('wpNotes').value = w.notes || '';
     $('wpTypes').innerHTML = Object.entries(TYPES).map(([k, t]) =>
-      `<button type="button" class="type-chip${k === w.type ? ' on' : ''}" data-type="${k}"><span>${t.icon}</span>${t.label}</button>`).join('');
+      `<button type="button" class="type-chip${k === w.type ? ' on' : ''}" data-type="${k}">${t.badge}${t.label}</button>`).join('');
     $('wpCoords').textContent = `${w.lat.toFixed(5)}, ${w.lng.toFixed(5)}`;
     $('wpEle').textContent = w.alt == null ? 'unknown' : `${Math.round(w.alt * FT_PER_M).toLocaleString()} ft`;
     $('wpEleBtn').classList.toggle('hidden', w.alt != null);
@@ -242,7 +247,7 @@ HD.Waypoints = (() => {
     const me = opts.getMyPos ? opts.getMyPos() : null;
     const hikes = Object.fromEntries((await HD.db.allHikes()).map((h) => [h.id, h]));
     if (!list.length) {
-      $('placeList').innerHTML = `<li class="empty">No waypoints yet.<br>Tap 📍 on the map, press and hold anywhere on the map, or tap Mark while recording.</li>`;
+      $('placeList').innerHTML = `<li class="empty">No waypoints yet.<br>Tap the pin button on the map, press and hold anywhere on the map, or tap Mark while recording.</li>`;
       return;
     }
     const rows = [];
@@ -251,7 +256,7 @@ HD.Waypoints = (() => {
       const t = typeOf(w.type);
       const pic = photos.length
         ? `<span class="pl-pic" style="background-image:url('${urlFor(photos[0].thumb)}')"></span>`
-        : `<span class="pl-pic pl-icon">${t.icon}</span>`;
+        : `<span class="pl-pic pl-icon" style="--c:${t.color}">${t.icon}</span>`;
       let dist = '';
       if (me) {
         const mi = HD.Stats.haversine(me, w) / 1609.344;
@@ -260,9 +265,9 @@ HD.Waypoints = (() => {
       const h = w.hikeId && hikes[w.hikeId] && hikes[w.hikeId].status === 'saved' ? hikes[w.hikeId] : null;
       rows.push(`<li><a class="place-row" href="#/wp/${encodeURIComponent(w.id)}">${pic}
         <span class="pl-text"><span class="hr-name">${esc(w.name)}</span>
-        <span class="hr-date">${t.icon} ${t.label} · ${new Date(w.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}${dist}</span>
+        <span class="hr-date">${t.label} · ${new Date(w.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}${dist}</span>
         ${h ? `<span class="pl-hike">${esc(h.name)}</span>` : ''}
-        ${photos.length ? `<span class="pl-hike">📷 ${photos.length}</span>` : ''}</span></a></li>`);
+        ${photos.length ? `<span class="pl-hike">${HD.I('camera')} ${photos.length}</span>` : ''}</span></a></li>`);
     }
     $('placeList').innerHTML = rows.join('');
   }

@@ -26,16 +26,16 @@ HD.Legend = (() => {
     return '<h3>HikeDex on the map</h3><ul class="lg-list">' + [
       row(dot('#2b7cff'), 'You', 'Blue dot; the shaded circle is GPS accuracy'),
       row(line('#e0352b', 5), 'Your recording', 'Red line while you record a hike'),
-      row(line('#e8590c', 3), 'Trail search results', 'Orange lines from 🔎 Explore; tap one for details'),
+      row(line('#e8590c', 3), 'Trail search results', 'Orange lines from trail search; tap one for details'),
       row(line('#ffd43b', 8, '', 'opacity="0.9"'), 'Selected trail / place', 'Yellow highlight'),
       row(line('#7048e8', 4, '8 6'), 'Shared group route', 'Purple dashed line, shared in group chat'),
-      row(box('none', '#2b7cff', '5 5'), 'Downloaded offline area', 'Blue dashed outline (⬇ offline maps)'),
-      row(chip('📍', 'wp'), 'Your waypoints', 'Icon shows the type: ⛰️ 🥾 🅿️ 💧 ⛺ 👀 ⚠️'),
-      row(chip('⛰️', 'tr'), 'Search-result places', 'Orange-ringed: peaks, trailheads, water, shelters'),
+      row(box('none', '#2b7cff', '5 5'), 'Downloaded offline area', 'Blue dashed outline (offline maps)'),
+      row(chip(HD.Waypoints.TYPES.summit.badge + HD.Waypoints.TYPES.water.badge + HD.Waypoints.TYPES.trailhead.badge, 'wps'), 'Your waypoints', 'Colored disc with the type’s icon: ' + Object.values(HD.Waypoints.TYPES).map((t) => t.label.toLowerCase()).join(', ')),
+      row(chip(HD.I('mountain'), 'tr'), 'Search-result places', 'Orange-ringed: peaks, trailheads, water, shelters'),
       row(chip('▲', 'pk') + chip('✓', 'pk done'), 'NH 48 peaks', '▲ not yet · ✓ bagged (Goals → show on map)'),
       row(chip('M', 'mate'), 'Group member sharing', 'Colored circle with initial; grey = no update for 3+ min'),
-      row(chip('🚩', 'meet'), 'Group meeting point', 'Set from a waypoint; shown to the whole group'),
-      row(dot('#2f8f4e', '#fff', 5) + dot('#222', '#fff', 5).replace('class="lg-sw"', 'class="lg-sw half"'), 'Hike start / finish', 'On hike detail maps')
+      row(chip(HD.I('flag'), 'meet'), 'Group meeting point', 'Set from a waypoint; shown to the whole group'),
+      row(dot('#2f6b43', '#fff', 5) + dot('#222', '#fff', 5).replace('class="lg-sw"', 'class="lg-sw half"'), 'Hike start / finish', 'On hike detail maps')
     ].join('') + '</ul>';
   }
 

@@ -23,10 +23,17 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 | P3.3 | Yearly goals, badges, NH 48 peak-bagging | ✅ Built |
 | P3.4 | Garmin FIT import with heart rate | ✅ Built |
 | UX | **Home profile + tab bar; Active hike GPS screen** (route following, trail names, junctions, heading-up map) | ✅ Built |
+| Look | **White Mountains look**: line icons (no emoji), light & dark mode, serif trail-sign headings, mountain-ridge Home header | ✅ Built |
 | App | **Android app** (Capacitor): screen-off GPS, notifications, Health Connect, full backup/restore | ✅ Built (needs signing secrets once) |
 | Later | Push notifications when the app is fully closed · Meshtastic radio route · more peak lists · Play Store | Ideas |
 
 ## Features
+
+### Look & feel: White Mountains theme
+- **Colors** from the White Mountains: spruce green, granite gray, birch-white paper, yellow trail blazes, and fall-maple red for warnings and Finish.
+- **Light and dark mode.** Home → **Appearance**: **Auto** follows your phone's dark-mode setting; or choose **Light** or **Dark**. The round button at the top right of Home switches between light and dark instantly. In dark mode the topo map is dimmed about 25% so it's easier on your eyes at night; lines stay readable.
+- **Icons**: clean line icons drawn into the app (no emoji, no extra download, work offline). Waypoints show as colored discs with the type's icon (summit green, water blue, trailhead brown, parking navy, viewpoint purple, campsite orange, junction gray, hazard red). Badges are colored medallions.
+- **Headings** use a serif font, like a carved trail sign. The active tab gets a little yellow blaze, and the GPS screen's "You're on" sign has a painted blaze.
 
 ### App layout: Home · Explore · ▶ Hike · Log · Group
 The app opens on **Home**, your hiker profile, with a tab bar along the bottom:
@@ -212,6 +219,7 @@ Hikes → **💾 Back up everything** saves one `.json` file with all hikes + GP
 | `styles.css` | Look and layout |
 | `app.js` | Map, GPS, tab bar and screen logic |
 | `home.js` | Home: hiker profile screen |
+| `icons.js` | Line icon set, badge medallions, light/dark theme switching |
 | `nav.js` | Active hike GPS screen: route following, trail names and junctions, heading-up map |
 | `recorder.js` | Start/pause/finish, crash recovery, keep-screen-on |
 | `history.js` | Hike list, detail page, elevation chart, Fix elevation, rename/delete, legend |
@@ -248,9 +256,14 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 5. Wait 1–2 minutes. Your app is at **https://xsosaxdexx.github.io/HikeDex/** (use the same capital letters).
 
 ### Updating to a new version
-Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v24`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
+Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v25`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
 
 ## Testing on Android
+
+### Look & feel
+1. Reopen the app: no emoji anywhere; icons are clean lines. Home has a dark-green header with a mountain-and-spruce skyline.
+2. Tap the moon button (top right of Home): everything goes dark, and the map in Explore is a bit dimmer. Tap the sun to go back.
+3. Home → Appearance → **Auto**, then switch your phone's dark mode on/off (Settings → Display): HikeDex follows it.
 
 ### Home + Active hike (GPS screen)
 1. Open the app. It should open on **Home**. Tap your name to set it.

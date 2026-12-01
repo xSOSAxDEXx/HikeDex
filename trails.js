@@ -19,12 +19,12 @@ HD.Trails = (() => {
   const mi = (m) => (m / 1609.344).toFixed(1);
 
   const KINDS = {
-    peak:      { icon: '⛰️', label: 'Peaks',      wpType: 'summit' },
-    trailhead: { icon: '🥾', label: 'Trailheads', wpType: 'trailhead' },
-    viewpoint: { icon: '👀', label: 'Viewpoints', wpType: 'viewpoint' },
-    water:     { icon: '💧', label: 'Water',      wpType: 'water' },
-    shelter:   { icon: '⛺', label: 'Shelters & huts', wpType: 'campsite' },
-    parking:   { icon: '🅿️', label: 'Trail parking', wpType: 'parking' }
+    peak:      { icon: HD.I('mountain'), label: 'Peaks',      wpType: 'summit' },
+    trailhead: { icon: HD.I('boot'), label: 'Trailheads', wpType: 'trailhead' },
+    viewpoint: { icon: HD.I('binoculars'), label: 'Viewpoints', wpType: 'viewpoint' },
+    water:     { icon: HD.I('drop'), label: 'Water',      wpType: 'water' },
+    shelter:   { icon: HD.I('tent'), label: 'Shelters & huts', wpType: 'campsite' },
+    parking:   { icon: HD.I('parking'), label: 'Trail parking', wpType: 'parking' }
   };
 
   let opts = {};               // { map, toast }
@@ -82,7 +82,7 @@ out tags geom qt;`;
     } catch (e) {
       console.warn(e);
       toast(e.message === 'busy' ? 'The OpenStreetMap search server is busy. Try again in a minute.' : 'Trail search failed. Check your signal and try again.', 5000);
-    } finally { $('trFind').disabled = false; $('trFind').textContent = '🔎 Find trails in this map area'; }
+    } finally { $('trFind').disabled = false; $('trFind').innerHTML = HD.I('search') + ' Find trails in this map area'; }
   }
 
   function wayLength(coords) {
@@ -166,14 +166,14 @@ out tags geom qt;`;
       L.polyline(t.segs, { color: '#ffd43b', weight: 8, opacity: 0.9 }).addTo(hiLayer);
       L.polyline(t.segs, { color: '#e8590c', weight: 4 }).addTo(hiLayer);
       opts.map.fitBounds(L.latLngBounds(t.segs.flat()), { padding: [30, 30] });
-      showCard(`<b>〰️ ${esc(t.name)}</b><span class="dlabel">${mi(t.lenM)} mi of trail${t.segs.length > 1 ? ` in ${t.segs.length} pieces` : ''}${t.network ? ' · ' + esc(t.network) : ''}</span>`,
-        [['save-trail', '💾 Save as route'], ['dl-trail', '🗺 Download map']], type, id);
+      showCard(`<b>${HD.I('route')} ${esc(t.name)}</b><span class="dlabel">${mi(t.lenM)} mi of trail${t.segs.length > 1 ? ` in ${t.segs.length} pieces` : ''}${t.network ? ' · ' + esc(t.network) : ''}</span>`,
+        [['save-trail', HD.I('save') + ' Save as route'], ['dl-trail', HD.I('download') + ' Download map']], type, id);
     } else {
       const p = results.places.find((x) => x.id === id); if (!p) return;
       L.circleMarker([p.lat, p.lng], { radius: 16, color: '#ffd43b', weight: 4, fillOpacity: 0.1 }).addTo(hiLayer);
       opts.map.setView([p.lat, p.lng], Math.max(opts.map.getZoom(), 14));
       showCard(`<b>${KINDS[p.kind].icon} ${esc(p.name)}</b><span class="dlabel">${KINDS[p.kind].label.replace(/s$/, '')}${p.ele != null ? ' · ' + Math.round(p.ele * 3.28084).toLocaleString() + ' ft' : ''}</span>`,
-        [['save-place', '💾 Save to my places'], ['wx-place', '☁️ Weather']], type, id);
+        [['save-place', HD.I('save') + ' Save to my places'], ['wx-place', HD.I('cloudsun') + ' Weather']], type, id);
     }
     if (location.hash === '#/trails') history.back();          // back to the map to see it
   }
@@ -222,7 +222,7 @@ out tags geom qt;`;
     let html = `<p class="ele-note">${results.trails.length} trails · ${results.places.length} places · searched ${age < 3600000 ? Math.round(age / 60000) + ' min' : Math.round(age / 3600000) + ' h'} ago</p>`;
     if (results.trails.length) {
       html += '<h2 class="d-h2">Trails</h2><ul class="hike-list">' + results.trails.map((t) =>
-        `<li><button class="tr-row" data-sel="t" data-id="${esc(t.id)}"><span>〰️ <b>${esc(t.name)}</b></span><span class="dlabel">${mi(t.lenM)} mi</span></button></li>`).join('') + '</ul>';
+        `<li><button class="tr-row" data-sel="t" data-id="${esc(t.id)}"><span>${HD.I('route')} <b>${esc(t.name)}</b></span><span class="dlabel">${mi(t.lenM)} mi</span></button></li>`).join('') + '</ul>';
     }
     for (const k of Object.keys(KINDS)) {
       const list = results.places.filter((p) => p.kind === k && (p.named || k === 'water'));

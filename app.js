@@ -236,7 +236,7 @@
   function renderPill() {
     const active = recorder.state !== 'idle';
     $('navPill').classList.toggle('hidden', !active);
-    if (active) $('navPillText').textContent = `${recorder.state === 'paused' ? '❚❚ Paused' : '● Recording'} · ${(recorder.stats.distM / M_PER_MI).toFixed(2)} mi · ${fmtDur(recorder.elapsedMs(), false)}`;
+    if (active) $('navPillText').textContent = `${recorder.state === 'paused' ? 'Paused' : '● Recording'} · ${(recorder.stats.distM / M_PER_MI).toFixed(2)} mi · ${fmtDur(recorder.elapsedMs(), false)}`;
   }
 
   setInterval(() => { if (recorder.state !== 'idle') { renderStats(); renderPill(); } }, 1000);
@@ -289,7 +289,7 @@
       onClick: async () => {
         if (!discardArmed) { discardArmed = true; $('mDanger').textContent = 'Tap again to delete this hike'; return; }
         await recorder.discard(); hideModal(); toast('Hike discarded');
-        if (location.hash.startsWith('#/go')) history.back();
+        if (location.hash.match(/^#\/go(\/|$)/)) history.back();
       }
     };
   }
@@ -302,7 +302,7 @@
       setTimeout(() => HD.Goals.scanHikes([saved]), 4500);          // did this hike bag a summit?
       HD.Native.hcWriteHike(saved);                                  // Android app: distance → Health Connect
       // Show the hike's detail page (replacing the GPS screen, so Back doesn't reopen it)
-      if (location.hash.startsWith('#/go')) location.replace('#/hike/' + encodeURIComponent(saved.id));
+      if (location.hash.match(/^#\/go(\/|$)/)) location.replace('#/hike/' + encodeURIComponent(saved.id));
       else location.hash = '#/hike/' + encodeURIComponent(saved.id);
     }
   }
@@ -467,11 +467,11 @@
   function syncTabs(h) {
     const which = isHome(h) ? 'home'
       : (h === '#/explore' || h === '#/trails' || h === '#/weather' || h === '#/offline') ? 'explore'
-      : h.startsWith('#/go') ? 'go'
+      : h.match(/^#\/go(\/|$)/) ? 'go'
       : (h === '#/hikes' || h === '#/places' || h === '#/goals' || h.startsWith('#/hike/') || h === '#/health') ? 'log'
       : (h === '#/group' || h.startsWith('#/join/') || h === '#/chat') ? 'group' : '';
     document.querySelectorAll('#tabBar a').forEach((a) => a.classList.toggle('on', a.dataset.nav === which));
-    const hideTabs = h.startsWith('#/go') || h === '#/chat' || h.startsWith('#/wp/');
+    const hideTabs = h.match(/^#\/go(\/|$)/) || h === '#/chat' || h.startsWith('#/wp/');
     $('tabBar').classList.toggle('hidden', hideTabs);
     document.body.classList.toggle('has-tabs', !hideTabs);
     document.body.classList.toggle('explore', h === '#/explore');
@@ -482,12 +482,12 @@
     syncTabs(h);
     if (!h.startsWith('#/wp/')) await HD.Waypoints.closeEditor();   // saves any waypoint changes
     if (isHome(h)) HD.Home.show(); else if (!h.startsWith('#/wp/')) HD.Home.hide();
-    if (h.startsWith('#/go')) {
+    if (h.match(/^#\/go(\/|$)/)) {
       await navInit;
       HD.History.hideAll(); HD.Waypoints.hidePlaces();
       HD.Nav.show(h.length > 5 ? decodeURIComponent(h.slice(5)) : '');
     } else HD.Nav.hide();
-    if (h.startsWith('#/go')) {
+    if (h.match(/^#\/go(\/|$)/)) {
       /* handled above */
     } else if (h.startsWith('#/wp/')) {
       HD.Waypoints.showEditor(decodeURIComponent(h.slice(5)));      // opens on top of whatever screen is under it

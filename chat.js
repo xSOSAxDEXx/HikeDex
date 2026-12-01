@@ -15,13 +15,14 @@ HD.Chat = (() => {
   'use strict';
 
   const STATUSES = {
-    summit:  { icon: '⛰️', text: 'At summit' },
-    help:    { icon: '🆘', text: 'Need help', urgent: true },
-    down:    { icon: '⬇️', text: 'Heading down' },
-    break:   { icon: '⏸️', text: 'Taking a break' },
-    car:     { icon: '🚗', text: 'Back at car' },
-    ok:      { icon: '👍', text: 'All good' }
+    summit:  { ic: 'mountain', text: 'At summit' },
+    help:    { ic: 'warning',  text: 'Need help', urgent: true },
+    down:    { ic: 'download', text: 'Heading down' },
+    break:   { ic: 'pause',    text: 'Taking a break' },
+    car:     { ic: 'car',      text: 'Back at car' },
+    ok:      { ic: 'thumbsup', text: 'All good' }
   };
+  for (const s of Object.values(STATUSES)) s.icon = HD.I(s.ic);
   const KEEP = 300;                     // messages kept on the phone per group
 
   const $ = (id) => document.getElementById(id);
@@ -60,7 +61,7 @@ HD.Chat = (() => {
     return { id: uuid(), groupId: gid(), from: HD.Live.me || 'me', name: load('hd:myName', 'Me'), ts: Date.now(), kind, body };
   }
   function post(kind, body) {
-    if (!gid()) { toast('Join or create a group first (👥)'); return; }
+    if (!gid()) { toast('Join or create a group first (Group tab)'); return; }
     const p = makePacket(kind, body);
     p.pending = true;
     addMsg(p);
@@ -80,14 +81,14 @@ HD.Chat = (() => {
     if (s.urgent && !helpArmed) {            // two taps for "Need help" so it isn't sent by accident
       helpArmed = true;
       const b = document.querySelector('[data-status="help"]');
-      if (b) b.textContent = '🆘 Tap again to send';
+      if (b) b.innerHTML = HD.I('warning') + ' Tap again to send';
       clearTimeout(helpTimer);
       helpTimer = setTimeout(() => { helpArmed = false; renderChips(); }, 4000);
       return;
     }
     helpArmed = false; renderChips();
     post('status', { status: key, text: s.text });
-    toast(`Sent: ${s.icon} ${s.text}${navigator.onLine ? '' : ' (will send when you have signal)'}`, 3000);
+    toast(`Sent: ${s.text}${navigator.onLine ? '' : ' (will send when you have signal)'}`, 3000);
   }
 
   /** Try to deliver everything in the outbox. */
@@ -126,10 +127,10 @@ HD.Chat = (() => {
     if (p.from !== HD.Live.me) {
       bumpUnread();
       const st = p.kind === 'status' && STATUSES[p.body.status];
-      if (HD.Native) HD.Native.notify(st && st.urgent ? `🆘 ${p.name} needs help` : p.name,
-        st ? `${st.icon} ${st.text}` : HD.Share.summary(p), { urgent: !!(st && st.urgent) });
+      if (HD.Native) HD.Native.notify(st && st.urgent ? `SOS: ${p.name} needs help` : p.name,
+        st ? st.text : HD.Share.summary(p), { urgent: !!(st && st.urgent) });
       if (st && st.urgent) showHelp(p);
-      else if (!open) toast(`${p.name}: ${st ? st.icon + ' ' + st.text : HD.Share.summary(p)}`, 4000);
+      else if (!open) toast(`${p.name}: ${st ? st.text : HD.Share.summary(p)}`, 4000);
     }
     render();
   }
@@ -179,7 +180,7 @@ HD.Chat = (() => {
         where = ` · ${mi < 0.1 ? Math.round(mi * 5280) + ' ft' : mi.toFixed(2) + ' mi'} away`;
       } else where = ' · location attached';
     }
-    $('helpText').textContent = `🆘 ${p.name} needs help${where} (${timeStr(p.ts)})`;
+    $('helpText').textContent = `SOS: ${p.name} needs help${where} (${timeStr(p.ts)})`;
     $('helpBanner').dataset.lat = p.body.lat ?? '';
     $('helpBanner').dataset.lng = p.body.lng ?? '';
     $('helpShow').classList.toggle('hidden', p.body.lat == null);
@@ -208,13 +209,13 @@ HD.Chat = (() => {
       const day = dayStr(m.ts);
       const sep = day !== lastDay ? `<li class="day-sep">${day}</li>` : '';
       lastDay = day;
-      const state = m.pending ? ' · 🕓 waiting for signal' : m.failed ? ' · ⚠️ not sent' : '';
+      const state = m.pending ? ' · waiting for signal' : m.failed ? ' · not sent' : '';
       if (m.kind === 'route' || m.kind === 'waypoint' || m.kind === 'meet') {
         return `${sep}<li class="status-msg share-msg${mine ? ' mine' : ''}">${HD.Share.card(m, mine)}<span class="msg-meta">${timeStr(m.ts)}${state}</span></li>`;
       }
       if (m.kind === 'status') {
-        const st = STATUSES[m.body.status] || { icon: '📍', text: m.body.text };
-        const map = m.body.lat != null ? `<button class="link-btn map-link" data-lat="${m.body.lat}" data-lng="${m.body.lng}">📍 Show on map</button>` : '';
+        const st = STATUSES[m.body.status] || { icon: HD.I('pin'), text: m.body.text };
+        const map = m.body.lat != null ? `<button class="link-btn map-link" data-lat="${m.body.lat}" data-lng="${m.body.lng}">${HD.I('pin')} Show on map</button>` : '';
         return `${sep}<li class="status-msg${st.urgent ? ' urgent' : ''}${mine ? ' mine' : ''}">
           <span class="st-icon">${st.icon}</span><span class="st-body"><b>${esc(mine ? 'You' : m.name)}</b> ${esc(st.text)}
           <span class="msg-meta">${timeStr(m.ts)}${state}${m.body.alt != null ? ' · ' + Math.round(m.body.alt * 3.28084).toLocaleString() + ' ft' : ''}</span>${map}</span></li>`;

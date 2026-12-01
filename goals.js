@@ -60,7 +60,7 @@ HD.Goals = (() => {
     }
     save('hd:bagScanned', [...scanned]);
     save('hd:bagged', bag);
-    if (newly.length) toast(`⛰️ Peak${newly.length > 1 ? 's' : ''} bagged: ${newly.join(', ')}!`, 5000);
+    if (newly.length) toast(`Peak${newly.length > 1 ? 's' : ''} bagged: ${newly.join(', ')}!`, 5000);
     return bag;
   }
   function toggleManual(listId, name) {
@@ -72,28 +72,36 @@ HD.Goals = (() => {
   }
 
   // ---------- Badges ----------
+  // Medallion color by badge family
+  function badgeTone(id) {
+    if (/^(peak1|nh24|nh48)$/.test(id)) return 'gold';
+    if (/^(g3000|g5000|d10|d15)$/.test(id)) return 'maple';
+    if (/^(winter|early)$/.test(id)) return 'sky';
+    if (/^(wp10|month5)$/.test(id)) return 'granite';
+    return 'spruce';
+  }
   function badges(hikes, bag, nWaypoints) {
     let miles = 0, count = 0;
     const out = [];
     const earn = (id, icon, title, desc, test) => out.push({ id, icon, title, desc, test });
-    earn('first', '🥾', 'First steps', 'Save your first hike');
-    earn('h5', '🖐️', 'Getting out there', '5 hikes');
-    earn('h10', '🔟', 'Regular', '10 hikes');
-    earn('h25', '🏅', 'Trail habit', '25 hikes');
-    earn('h50', '🏆', 'Half-century', '50 hikes');
-    earn('d10', '📏', 'Double digits', 'A 10-mile hike');
-    earn('d15', '🦵', 'Long day', 'A 15-mile hike');
-    earn('g3000', '⛰️', 'Climber', '3,000 ft of gain in one hike');
-    earn('g5000', '🧗', 'Big climb', '5,000 ft of gain in one hike');
-    earn('t100', '💯', '100 miles', '100 lifetime miles');
-    earn('t500', '🌎', '500 miles', '500 lifetime miles');
-    earn('early', '🌅', 'Early bird', 'Start a hike before 6 AM');
-    earn('winter', '❄️', 'Winter hiker', 'Hike between Dec 21 and Mar 20');
-    earn('month5', '📅', 'Busy month', '5 hikes in one calendar month');
-    earn('peak1', '🚩', 'First 4,000-footer', 'Bag your first NH 48 peak');
-    earn('nh24', '🌗', 'Halfway', '24 of the NH 48');
-    earn('nh48', '👑', 'NH 48 finisher', 'All 48 four-thousand-footers');
-    earn('wp10', '📍', 'Collector', 'Save 10 places');
+    earn('first', 'boot', 'First steps', 'Save your first hike');
+    earn('h5', 'num:5', 'Getting out there', '5 hikes');
+    earn('h10', 'num:10', 'Regular', '10 hikes');
+    earn('h25', 'medal', 'Trail habit', '25 hikes');
+    earn('h50', 'trophy', 'Half-century', '50 hikes');
+    earn('d10', 'ruler', 'Double digits', 'A 10-mile hike');
+    earn('d15', 'route', 'Long day', 'A 15-mile hike');
+    earn('g3000', 'mountain', 'Climber', '3,000 ft of gain in one hike');
+    earn('g5000', 'climb', 'Big climb', '5,000 ft of gain in one hike');
+    earn('t100', 'num:100', '100 miles', '100 lifetime miles');
+    earn('t500', 'globe', '500 miles', '500 lifetime miles');
+    earn('early', 'sunrise', 'Early bird', 'Start a hike before 6 AM');
+    earn('winter', 'snowflake', 'Winter hiker', 'Hike between Dec 21 and Mar 20');
+    earn('month5', 'calendar', 'Busy month', '5 hikes in one calendar month');
+    earn('peak1', 'flag', 'First 4,000-footer', 'Bag your first NH 48 peak');
+    earn('nh24', 'halfmoon', 'Halfway', '24 of the NH 48');
+    earn('nh48', 'crown', 'NH 48 finisher', 'All 48 four-thousand-footers');
+    earn('wp10', 'pin', 'Collector', 'Save 10 places');
     const got = {};
     const months = {};
     for (const h of hikes) {
@@ -135,7 +143,7 @@ HD.Goals = (() => {
       const diff = v - pace;
       return `<div class="goal"><div class="goal-head"><b>${label}</b><span>${fmt(v)} / <input class="goal-in" type="number" min="1" data-goal="${key}" value="${goals[key]}"> ${unit}</span></div>
         <div class="goal-bar"><span style="width:${pct.toFixed(1)}%"></span><i style="left:${(frac * 100).toFixed(1)}%"></i></div>
-        <span class="dlabel">${pct >= 100 ? '🎉 Goal reached!' : diff >= 0 ? `Ahead of pace by ${fmt(diff)} ${unit}` : `Behind pace by ${fmt(-diff)} ${unit}`} · ${Math.round(pct)}%</span></div>`;
+        <span class="dlabel">${pct >= 100 ? HD.I('check') + ' Goal reached!' : diff >= 0 ? `Ahead of pace by ${fmt(diff)} ${unit}` : `Behind pace by ${fmt(-diff)} ${unit}`} · ${Math.round(pct)}%</span></div>`;
     };
     const n0 = (v) => Math.round(v).toLocaleString(), n1 = (v) => v.toFixed(1);
     let html = `<h2 class="d-h2">${yr} goals</h2>` + bar('miles', 'Distance', 'mi', n1) + bar('gainFt', 'Elevation gain', 'ft', n0) + bar('hikes', 'Hikes', '', n0) +
@@ -144,7 +152,7 @@ HD.Goals = (() => {
     // Peak lists
     for (const [listId, list] of Object.entries(HD.PEAK_LISTS)) {
       const done = list.peaks.filter(([n]) => bag[bagKey(listId, n)]).length;
-      html += `<h2 class="d-h2">⛰️ ${esc(list.name)} — ${done} / ${list.peaks.length}</h2>
+      html += `<h2 class="d-h2">${esc(list.name)} — ${done} / ${list.peaks.length}</h2>
         <div class="goal-bar"><span style="width:${(done / list.peaks.length * 100).toFixed(1)}%"></span></div>
         <label class="check"><input type="checkbox" id="peaksOnMap" ${load('hd:peaksOnMap', false) ? 'checked' : ''}> Show these peaks on the map</label>
         <ul class="peak-list">` + list.peaks.map(([n, ft]) => {
@@ -158,8 +166,8 @@ HD.Goals = (() => {
 
     // Badges
     const bs = badges(hikes, bag, nWp);
-    html += `<h2 class="d-h2">🏅 Badges — ${bs.filter((b) => b.at).length} / ${bs.length}</h2><div class="badge-grid">` + bs.map((b) =>
-      `<div class="badge-card${b.at ? ' got' : ''}"><span class="badge-icon">${b.icon}</span><b>${esc(b.title)}</b><span class="dlabel">${esc(b.desc)}</span>
+    html += `<h2 class="d-h2">Badges — ${bs.filter((b) => b.at).length} / ${bs.length}</h2><div class="badge-grid">` + bs.map((b) =>
+      `<div class="badge-card${b.at ? ' got' : ''}"><span class="badge-icon">${HD.medal(b.icon, badgeTone(b.id))}</span><b>${esc(b.title)}</b><span class="dlabel">${esc(b.desc)}</span>
        <span class="dlabel">${b.at ? '✓ ' + dstr(b.at) : 'Not yet'}</span></div>`).join('') + '</div>';
     $('goalsBody').innerHTML = html;
   }
@@ -174,7 +182,7 @@ HD.Goals = (() => {
       for (const [n, ft, lat, lng] of list.peaks) {
         const b = bag[bagKey(listId, n)];
         L.marker([lat, lng], { icon: L.divIcon({ className: 'peak-icon', html: `<span class="${b ? 'done' : ''}">${b ? '✓' : '▲'}</span>`, iconSize: [22, 22], iconAnchor: [11, 11] }), title: n })
-          .on('click', () => toast(`⛰️ ${n} · ${ft.toLocaleString()} ft${b ? ' · bagged ' + dstr(b.date) : ' · not yet'}`, 4000))
+          .on('click', () => toast(`${n} · ${ft.toLocaleString()} ft${b ? ' · bagged ' + dstr(b.date) : ' · not yet'}`, 4000))
           .addTo(peakLayer);
       }
     }
@@ -204,5 +212,5 @@ HD.Goals = (() => {
     });
   }
 
-  return { init, show, hide, scanHikes, _badges: badges };
+  return { badgeTone, init, show, hide, scanHikes, _badges: badges };
 })();

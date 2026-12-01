@@ -270,18 +270,18 @@ HD.Offline = (() => {
     const areas = (await HD.db.allAreas()).sort((a, b) => b.createdAt - a.createdAt);
     $('offStorage').textContent = await storageLine();
     if (!areas.length) {
-      $('areaList').innerHTML = `<li class="empty">No offline maps yet.<br>On the map, zoom to where you'll hike and tap ⬇, or open a hike or route and tap “Download map around this route”.</li>`;
+      $('areaList').innerHTML = `<li class="empty">No offline maps yet.<br>On the map, zoom to where you'll hike and tap the download button, or open a hike or route and tap “Download map around this route”.</li>`;
       return;
     }
     const statusText = (a) => ({
-      complete: '✅ Ready offline', partial: `⚠️ ${a.failed} tiles missing`, paused: '⏸ Paused',
-      downloading: job && job.area.id === a.id ? '⬇ Downloading…' : '⏸ Interrupted', queued: '⏸ Interrupted',
-      error: '❌ ' + (a.error || 'Failed'), cancelled: 'Cancelled'
+      complete: '✓ Ready offline', partial: `${a.failed} tiles missing`, paused: 'Paused',
+      downloading: job && job.area.id === a.id ? 'Downloading…' : 'Interrupted', queued: 'Interrupted',
+      error: 'Failed: ' + (a.error || 'unknown error'), cancelled: 'Cancelled'
     }[a.status] || a.status);
     $('areaList').innerHTML = areas.map((a) => {
       const resumable = ['partial', 'paused', 'downloading', 'queued', 'error'].includes(a.status) && !(job && job.area.id === a.id);
       return `<li class="area-row" data-id="${esc(a.id)}">
-        <div class="hr-name">${a.kind === 'route' ? '〰️' : '▭'} ${esc(a.name)}</div>
+        <div class="hr-name">${HD.I(a.kind === 'route' ? 'route' : 'map')} ${esc(a.name)}</div>
         <div class="hr-date">${a.layers.map((l) => SOURCES[l].short).join(' + ')} · ${fmtMB(mb(a.bytes || 0))} · ${new Date(a.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</div>
         <div class="hr-stats">${statusText(a)}${a.status !== 'complete' && a.total ? ` · ${Math.floor((a.done || 0) / a.total * 100)}%` : ''}</div>
         <div class="area-actions">

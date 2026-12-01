@@ -1,13 +1,13 @@
 /* HikeDex service worker — keeps the app and recently viewed map tiles available offline.
    When you change app files, bump VERSION so phones pick up the new copy. */
-const VERSION = 'v24';
+const VERSION = 'v25';
 const SHELL_CACHE = `shell-${VERSION}`;
 const LIB_CACHE = 'libs-v1';
 const TILE_CACHE = 'tiles-v1';
 const MAX_TILES = 5000; // roughly 100–150 MB worst case
 
 const SHELL = [
-  './', './index.html', './styles.css', './app.js', './db.js', './stats.js', './recorder.js', './waypoints.js', './history.js', './fit.js', './gpx.js', './backup.js', './native.js', './offline.js', './legend.js', './weather.js', './trails.js', './peaks.js', './goals.js', './home.js', './nav.js', './group.js', './live.js', './chat.js', './share.js', './safety.js', './config.js',
+  './', './index.html', './styles.css', './app.js', './db.js', './stats.js', './recorder.js', './waypoints.js', './history.js', './fit.js', './gpx.js', './backup.js', './native.js', './offline.js', './legend.js', './weather.js', './trails.js', './peaks.js', './goals.js', './icons.js', './home.js', './nav.js', './group.js', './live.js', './chat.js', './share.js', './safety.js', './config.js',
   './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'
 ];

@@ -15,15 +15,15 @@ HD.Weather = (() => {
 
   // WMO weather codes → icon + words
   const CODES = {
-    0: ['☀️', 'Clear'], 1: ['🌤️', 'Mostly clear'], 2: ['⛅', 'Partly cloudy'], 3: ['☁️', 'Overcast'],
-    45: ['🌫️', 'Fog'], 48: ['🌫️', 'Freezing fog'],
-    51: ['🌦️', 'Light drizzle'], 53: ['🌦️', 'Drizzle'], 55: ['🌧️', 'Heavy drizzle'], 56: ['🌧️', 'Freezing drizzle'], 57: ['🌧️', 'Freezing drizzle'],
-    61: ['🌦️', 'Light rain'], 63: ['🌧️', 'Rain'], 65: ['🌧️', 'Heavy rain'], 66: ['🌧️', 'Freezing rain'], 67: ['🌧️', 'Freezing rain'],
-    71: ['🌨️', 'Light snow'], 73: ['🌨️', 'Snow'], 75: ['❄️', 'Heavy snow'], 77: ['🌨️', 'Snow grains'],
-    80: ['🌦️', 'Rain showers'], 81: ['🌧️', 'Rain showers'], 82: ['⛈️', 'Violent showers'], 85: ['🌨️', 'Snow showers'], 86: ['❄️', 'Heavy snow showers'],
-    95: ['⛈️', 'Thunderstorm'], 96: ['⛈️', 'Thunderstorm, hail'], 99: ['⛈️', 'Thunderstorm, heavy hail']
+    0: ['sun', 'Clear'], 1: ['cloudsun', 'Mostly clear'], 2: ['cloudsun', 'Partly cloudy'], 3: ['cloud', 'Overcast'],
+    45: ['fog', 'Fog'], 48: ['fog', 'Freezing fog'],
+    51: ['rain', 'Light drizzle'], 53: ['rain', 'Drizzle'], 55: ['rain', 'Heavy drizzle'], 56: ['rain', 'Freezing drizzle'], 57: ['rain', 'Freezing drizzle'],
+    61: ['rain', 'Light rain'], 63: ['rain', 'Rain'], 65: ['rain', 'Heavy rain'], 66: ['rain', 'Freezing rain'], 67: ['rain', 'Freezing rain'],
+    71: ['snow', 'Light snow'], 73: ['snow', 'Snow'], 75: ['snow', 'Heavy snow'], 77: ['snow', 'Snow grains'],
+    80: ['rain', 'Rain showers'], 81: ['rain', 'Rain showers'], 82: ['storm', 'Violent showers'], 85: ['snow', 'Snow showers'], 86: ['snow', 'Heavy snow showers'],
+    95: ['storm', 'Thunderstorm'], 96: ['storm', 'Thunderstorm, hail'], 99: ['storm', 'Thunderstorm, heavy hail']
   };
-  const code = (c) => CODES[c] || ['🌡️', '—'];
+  const code = (c) => { const r = CODES[c] || ['thermo', '—']; return [HD.I(r[0], 'wx-ic wx-' + r[0]), r[1]]; };
   const FT = 3.28084;
 
   let toast = (m) => console.log(m);
@@ -105,18 +105,18 @@ HD.Weather = (() => {
     let html = '';
     html += `<p class="wx-age${fromCache && age > 3 * 3600000 ? ' old' : ''}">${fromCache ? 'Saved forecast from ' + ago(age) : 'Updated just now'}</p>`;
     for (const a of d.alerts || []) {
-      html += `<div class="wx-alert sev-${esc((a.severity || '').toLowerCase())}"><b>⚠️ ${esc(a.event)}</b><span>${esc(a.headline || '')}</span></div>`;
+      html += `<div class="wx-alert sev-${esc((a.severity || '').toLowerCase())}"><b>${HD.I('warning')} ${esc(a.event)}</b><span>${esc(a.headline || '')}</span></div>`;
     }
     html += `<div class="wx-now"><span class="wx-big">${ic}</span>
       <div><span class="wx-temp">${Math.round(cur.temperature_2m)}°F</span><span class="dlabel">${esc(words)} · feels ${Math.round(cur.apparent_temperature)}°</span>
       <span class="dlabel">Wind ${Math.round(cur.wind_speed_10m)} mph, gusts ${Math.round(cur.wind_gusts_10m)} · humidity ${Math.round(cur.relative_humidity_2m)}%</span></div></div>`;
     if (s) {
       const diff = Math.round(s.current.temperature_2m - cur.temperature_2m);
-      html += `<div class="wx-summit">⛰️ <b>${esc(d.target.summit.name || 'High point')}</b> (${Math.round((d.target.summit.ele || 0) * FT).toLocaleString()} ft):
+      html += `<div class="wx-summit">${HD.I('mountain')} <b>${esc(d.target.summit.name || 'High point')}</b> (${Math.round((d.target.summit.ele || 0) * FT).toLocaleString()} ft):
         <b>${Math.round(s.current.temperature_2m)}°F</b>, feels ${Math.round(s.current.apparent_temperature)}°, gusts ${Math.round(s.current.wind_gusts_10m)} mph
         <span class="dlabel">${diff <= 0 ? Math.abs(diff) + '° colder' : diff + '° warmer'} than the start</span></div>`;
     }
-    html += `<p class="wx-sun">🌅 ${t(dl.sunrise[0])} · 🌇 ${t(dl.sunset[0])}</p>`;
+    html += `<p class="wx-sun">${HD.I('sunrise')} ${t(dl.sunrise[0])} · ${HD.I('sunset')} ${t(dl.sunset[0])}</p>`;
     html += '<h2 class="d-h2">Next 12 hours</h2><div class="wx-hours">';
     for (let i = 0; i < h.time.length && i < 12; i++) {
       const [hi] = code(h.weather_code[i]);

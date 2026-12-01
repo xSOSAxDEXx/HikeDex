@@ -4,7 +4,7 @@
      • OFF ROUTE   — a member (or you) is more than 330 ft from the group's route for 5 minutes
                      (the group's route = the newest route shared in chat in the last 24 hours)
      • NOT HEARD   — no update from a sharing member for 30 minutes (soft grey notice; usually no signal)
-   "⏸️ Taking a break" pauses the stopped alert for that person for 30 min; "🚗 Back at car" pauses all
+   "Taking a break" pauses the stopped alert for that person for 30 min; "Back at car" pauses all
    alerts for them for 3 hours. Alerts can be snoozed for 30 minutes.                                    */
 window.HD = window.HD || {};
 
@@ -143,8 +143,8 @@ HD.Safety = (() => {
   function showNext() {
     if (showing || !queue.length) return;
     showing = queue.shift();
-    const icon = showing.soft ? '📵' : showing.type === 'off' ? '🧭' : '⏱️';
-    $('safetyText').textContent = `${icon} ${showing.text}`;
+    const icon = showing.soft ? 'nosignal' : showing.type === 'off' ? 'compass' : 'timer';
+    $('safetyText').innerHTML = HD.I(icon) + ' ' + String(showing.text).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     $('safetyBanner').classList.toggle('soft', showing.soft);
     $('safetyMore').textContent = queue.length ? `+${queue.length}` : '';
     $('safetyBanner').classList.remove('hidden');

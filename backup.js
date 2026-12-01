@@ -51,7 +51,7 @@ HD.Backup = (() => {
       const mb = (json.length / 1048576).toFixed(1);
       toast(`Backup ${how === 'shared' ? 'shared' : 'saved to Downloads'}: ${data.hikes.length} hikes, ${data.waypoints.length} places, ${data.photos.length} photos (${mb} MB)`, 6000);
     } catch (e) { console.warn(e); toast('Backup failed: ' + e.message, 6000); }
-    finally { btn.disabled = false; btn.textContent = '💾 Back up everything'; }
+    finally { btn.disabled = false; btn.innerHTML = HD.I('save') + ' Back up everything'; }
   }
 
   /** Merge a backup into this phone. Anything already here (same id) is left alone. */

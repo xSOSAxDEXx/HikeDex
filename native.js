@@ -200,7 +200,7 @@ HD.Native = (() => {
   function renderHealth() {
     if (!$('healthView')) return;
     const on = load('hd:hcConnected', false);
-    $('hcState').textContent = on ? '✅ Connected' : 'Not connected';
+    $('hcState').textContent = on ? '✓ Connected' : 'Not connected';
     $('hcConnect').textContent = on ? 'Check permissions again' : 'Connect Health Connect';
     $('hcWrite').checked = load('hd:hcWrite', true);
   }

@@ -142,16 +142,16 @@ HD.History = (() => {
     const types = [...new Set(wps.map((w) => w.type))];
     $('dLegend').innerHTML =
       `<span><i class="lg-line"></i>Route</span>` +
-      `<span><i class="lg-dot" style="background:#2f8f4e"></i>Start</span>` +
+      `<span><i class="lg-dot" style="background:#2f6b43"></i>Start</span>` +
       `<span><i class="lg-dot" style="background:#222"></i>Finish</span>` +
       `<span><i class="lg-dot" style="background:#2b7cff"></i>Chart spot (drag the chart)</span>` +
-      types.map((t) => `<span>${HD.Waypoints.typeOf(t).icon} ${HD.Waypoints.typeOf(t).label}</span>`).join('');
+      types.map((t) => `<span>${HD.Waypoints.typeOf(t).badge} ${HD.Waypoints.typeOf(t).label}</span>`).join('');
     $('dWpWrap').classList.toggle('hidden', !wps.length);
     $('dWpList').innerHTML = wps.map((w) => {
       const t = HD.Waypoints.typeOf(w.type);
       const note = (w.notes || '').trim();
       return `<li><a class="place-row" href="#/wp/${encodeURIComponent(w.id)}">
-        <span class="pl-pic pl-icon">${t.icon}</span>
+        <span class="pl-pic pl-icon" style="--c:${t.color}">${t.icon}</span>
         <span class="pl-text"><span class="hr-name">${esc(w.name)}</span>
         <span class="hr-date">${t.label} · ${timeStr(w.createdAt)}${w.alt != null ? ' · ' + ft(w.alt) + ' ft' : ''}</span>
         ${note ? `<span class="hr-date">${esc(note.length > 80 ? note.slice(0, 80) + '…' : note)}</span>` : ''}</span></a></li>`;
@@ -216,7 +216,7 @@ HD.History = (() => {
     c.font = '11px -apple-system, Roboto, sans-serif';
 
     if (!prof || prof.ys.length < 2) {
-      c.fillStyle = '#888'; c.textAlign = 'center';
+      c.fillStyle = HD.theme.css('--ink-2'); c.textAlign = 'center';
       c.fillText('Not enough elevation data for a chart', W / 2, H / 2);
       $('chartReadout').textContent = '';
       return;
@@ -232,7 +232,7 @@ HD.History = (() => {
     const Y = (y) => T0 + (1 - (y - yMin) / (yMax - yMin)) * (H - T0 - B0);
 
     // Grid + labels
-    c.strokeStyle = 'rgba(0,0,0,0.08)'; c.fillStyle = '#777'; c.lineWidth = 1;
+    c.strokeStyle = HD.theme.css('--line'); c.fillStyle = HD.theme.css('--ink-2'); c.lineWidth = 1;
     c.textAlign = 'right'; c.textBaseline = 'middle';
     for (let i = 0; i <= 3; i++) {
       const v = yMin + (yMax - yMin) * i / 3, y = Y(v);
@@ -252,7 +252,7 @@ HD.History = (() => {
     c.beginPath();
     c.moveTo(X(xsMi[0]), Y(ysFt[0]));
     for (let i = 1; i < xsMi.length; i++) c.lineTo(X(xsMi[i]), Y(ysFt[i]));
-    c.strokeStyle = '#2e5a3f'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = HD.theme.css('--link'); c.lineWidth = 2; c.stroke();
     c.lineTo(X(xsMi[xsMi.length - 1]), H - B0); c.lineTo(X(xsMi[0]), H - B0); c.closePath();
     c.fillStyle = 'rgba(46,90,63,0.22)'; c.fill();
 
@@ -293,7 +293,7 @@ HD.History = (() => {
     const L0 = 40, R0 = 10, T0 = 8, B0 = 20;
     const yMin = Math.min(...ys) - 5, yMax = Math.max(...ys) + 5, xMax = Math.max(xs[xs.length - 1], 0.01);
     const X = (x) => L0 + (x / xMax) * (W - L0 - R0), Y = (y) => T0 + (1 - (y - yMin) / (yMax - yMin)) * (H - T0 - B0);
-    c.font = '11px -apple-system, Roboto, sans-serif'; c.fillStyle = '#777'; c.strokeStyle = 'rgba(0,0,0,0.08)';
+    c.font = '11px -apple-system, Roboto, sans-serif'; c.fillStyle = HD.theme.css('--ink-2'); c.strokeStyle = HD.theme.css('--line');
     c.textAlign = 'right'; c.textBaseline = 'middle';
     for (let i = 0; i <= 2; i++) { const v = yMin + (yMax - yMin) * i / 2, y = Y(v); c.beginPath(); c.moveTo(L0, y); c.lineTo(W - R0, y); c.stroke(); c.fillText(Math.round(v), L0 - 6, y); }
     c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText(unit === 'mi' ? xMax.toFixed(xMax < 2 ? 2 : 1) + ' mi' : Math.round(xMax) + ' min', W - R0, H - B0 + 5);
@@ -449,6 +449,7 @@ HD.History = (() => {
     cv.addEventListener('pointerdown', chartPointer);
     cv.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') chartPointer(e); });
     window.addEventListener('resize', () => { if (current) drawChart(null); });
+    window.addEventListener('hd-theme', () => { if (current) drawChart(null); });
   }
 
   return { init, showList, showDetail, hideAll() { hideList(); hideDetail(); } };

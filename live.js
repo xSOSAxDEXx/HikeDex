@@ -143,7 +143,7 @@ HD.Live = (() => {
 
   async function setSharing(on) {
     if (on) {
-      if (!HD.Group.current) { toast('Join or create a group first (👥)'); location.hash = '#/group'; return; }
+      if (!HD.Group.current) { toast('Join or create a group first (Group tab)'); location.hash = '#/group'; return; }
       if (!navigator.onLine) toast('No signal right now — your location will be shared once you’re back online.', 4500);
       sharing = true;
       save('hd:sharingSince', Date.now());

@@ -7,7 +7,7 @@
 
   <!-- Makes it installable / full-screen on the home screen -->
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#1f3d2b">
+  <meta name="theme-color" content="#24452f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,24 +18,26 @@
   <!-- Map library (Leaflet). Cached by the service worker after first load so it works offline. -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="styles.css">
+  <!-- Pick light/dark before the first paint (no flash) -->
+  <script>try{var t=localStorage.getItem("hd:theme")||"auto";document.documentElement.dataset.theme=(t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light";}catch(e){}</script>
 </head>
 <body>
   <div id="map" aria-label="Map"></div>
 
   <header class="topbar">
-    <span class="brand">⛰ HikeDex</span>
+    <span class="brand"><i data-i="tree"></i>HikeDex</span>
     <span class="top-right">
       <span id="netBadge" class="badge online">Online</span>
-      <a id="chatBtn" class="top-btn chat-btn hidden" href="#/chat" aria-label="Group chat">💬<span id="chatBadge" class="badge-count hidden">0</span></a>
-      <a id="groupBtn" class="top-btn" href="#/group" aria-label="Group">👥</a>
+      <a id="chatBtn" class="top-btn chat-btn hidden" href="#/chat" aria-label="Group chat"><i data-i="chat"></i><span id="chatBadge" class="badge-count hidden">0</span></a>
+      <a id="groupBtn" class="top-btn" href="#/group" aria-label="Group"><i data-i="users"></i></a>
       <a id="hikesBtn" class="top-btn" href="#/hikes">Hikes</a>
     </span>
   </header>
 
   <!-- Map legend -->
-  <button id="legendBtn" class="legend-btn" aria-label="Map legend">ⓘ Legend</button>
+  <button id="legendBtn" class="legend-btn" aria-label="Map legend"><i data-i="info"></i>Legend</button>
   <div id="legendPanel" class="legend-panel hidden" role="dialog" aria-label="Map legend">
-    <div class="legend-head"><b>Map legend</b><button id="legendClose" class="btn small" aria-label="Close legend">✕</button></div>
+    <div class="legend-head"><b>Map legend</b><button id="legendClose" class="btn small" aria-label="Close legend"><i data-i="x"></i></button></div>
     <div id="legendBody" class="legend-body"></div>
   </div>
 
@@ -47,7 +49,7 @@
     </button>
     <div id="meetChip" class="meet-chip hidden">
       <button id="meetText" class="meet-text"></button>
-      <button id="meetClear" class="meet-clear" aria-label="Clear meeting point">✕</button>
+      <button id="meetClear" class="meet-clear" aria-label="Clear meeting point"><i data-i="x"></i></button>
     </div>
   </div>
 
@@ -55,7 +57,7 @@
   <div id="helpBanner" class="help-banner hidden" role="alert">
     <span id="helpText"></span>
     <button id="helpShow" class="btn small">Show</button>
-    <button id="helpClose" class="btn small" aria-label="Dismiss">✕</button>
+    <button id="helpClose" class="btn small" aria-label="Dismiss"><i data-i="x"></i></button>
   </div>
 
   <!-- Phase 2 step 5: safety alerts (stopped / off route / not heard from) -->
@@ -64,7 +66,7 @@
     <div class="safety-acts">
       <button id="safetyShow" class="btn small">Show</button>
       <button id="safetySnooze" class="btn small">Snooze 30 min</button>
-      <button id="safetyClose" class="btn small" aria-label="Dismiss">✕</button>
+      <button id="safetyClose" class="btn small" aria-label="Dismiss"><i data-i="x"></i></button>
     </div>
   </div>
 
@@ -72,10 +74,10 @@
     <button id="recBtn" class="fab rec" aria-label="Record a hike" title="Record a hike">
       <span class="rec-dot" aria-hidden="true"></span>
     </button>
-    <button id="trBtn" class="fab tr" aria-label="Find trails and places" title="Explore trails">🔎</button>
-    <button id="wxBtn" class="fab wx" aria-label="Weather here" title="Weather for the map center">☁️</button>
-    <button id="dlBtn" class="fab dl" aria-label="Download this area for offline use" title="Offline maps">⬇</button>
-    <button id="markBtn" class="fab mark" aria-label="Mark a waypoint here" title="Mark a waypoint here">📍</button>
+    <button id="trBtn" class="fab tr" aria-label="Find trails and places" title="Explore trails"><i data-i="search"></i></button>
+    <button id="wxBtn" class="fab wx" aria-label="Weather here" title="Weather for the map center"><i data-i="cloudsun"></i></button>
+    <button id="dlBtn" class="fab dl" aria-label="Download this area for offline use" title="Offline maps"><i data-i="download"></i></button>
+    <button id="markBtn" class="fab mark" aria-label="Mark a waypoint here" title="Mark a waypoint here"><i data-i="pin"></i></button>
     <button id="locateBtn" class="fab" aria-label="Show my location" title="Show my location">
       <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
         <circle cx="12" cy="12" r="4" fill="currentColor"/>
@@ -95,7 +97,7 @@
   <section id="recPanel" class="recpanel hidden" aria-label="Recording">
     <div class="rec-head">
       <span id="recStatus" class="rec-status">● Recording</span>
-      <span id="wakeChip" class="chip hidden">☀ Screen stays on</span>
+      <span id="wakeChip" class="chip hidden">Screen stays on</span>
       <span id="gpsChip" class="chip">GPS –</span>
     </div>
     <div class="rec-big">
@@ -112,7 +114,7 @@
     </div>
     <div class="rec-actions">
       <button id="pauseBtn" class="btn">Pause</button>
-      <button id="recMarkBtn" class="btn">📍 Mark</button>
+      <button id="recMarkBtn" class="btn"><i data-i="pin"></i> Mark</button>
       <button id="stopBtn" class="btn danger">Finish</button>
     </div>
   </section>
@@ -135,8 +137,8 @@
       </button>
     </div>
     <div id="navJunction" class="nav-junction hidden"></div>
-    <div id="navOff" class="nav-off hidden"><span id="navOffArrow" class="nav-off-arrow">⬆</span><span id="navOffText">Off route</span></div>
-    <button id="navRecenter" class="nav-recenter hidden">◎ Re-center</button>
+    <div id="navOff" class="nav-off hidden"><span id="navOffArrow" class="nav-off-arrow">↑</span><span id="navOffText">Off route</span></div>
+    <button id="navRecenter" class="nav-recenter hidden"><i data-i="locate"></i> Re-center</button>
     <div id="navBottom" class="nav-bottom">
       <button id="navToggle" class="nav-toggle" aria-label="Hide stats panel"><span class="nav-grip"></span><span id="navMini" class="nav-mini"></span><span class="nav-chev">▾</span></button>
       <div id="navProg" class="nav-prog hidden">
@@ -153,9 +155,9 @@
         <div><b id="nEle">–</b><span>Elev ft</span></div>
       </div>
       <div class="nav-acts">
-        <button id="navPause" class="btn nav-big">❚❚ Pause</button>
-        <button id="navMark" class="btn nav-big">📍 Mark</button>
-        <button id="navFinish" class="btn danger nav-big">■ Finish</button>
+        <button id="navPause" class="btn nav-big"><i data-i="pause"></i> Pause</button>
+        <button id="navMark" class="btn nav-big"><i data-i="pin"></i> Mark</button>
+        <button id="navFinish" class="btn danger nav-big"><i data-i="stop"></i> Finish</button>
       </div>
     </div>
   </section>
@@ -169,7 +171,7 @@
       <div class="nav-trail-row"><span id="navTrailStatus" class="dlabel"></span><button id="navLoadTrails" class="link-btn">Load now</button></div>
       <div class="nav-sheet-acts">
         <button id="navCancel" class="btn">Cancel</button>
-        <button id="navGo" class="btn primary">▶ Start</button>
+        <button id="navGo" class="btn primary"><i data-i="play"></i> Start</button>
       </div>
     </div>
   </div>
@@ -182,12 +184,12 @@
         <button id="homeName" class="home-name">Add your name</button>
         <span id="homeSince" class="dlabel"></span>
       </div>
-      <span class="brand-sm">⛰ HikeDex</span>
+      <button id="themeBtn" class="theme-btn" aria-label="Light or dark mode"><i data-i="halfmoon"></i></button>
     </div>
     <a id="homeLive" class="home-live hidden" href="#/go"><span id="homeLiveText">● Hike in progress</span><b>Open GPS ›</b></a>
     <div class="home-cta">
-      <a class="btn primary home-start" href="#/go">▶ Start a hike</a>
-      <a class="btn home-explore" href="#/explore">🗺 Explore map</a>
+      <a class="btn primary home-start" href="#/go"><i data-i="play"></i> Start a hike</a>
+      <a class="btn home-explore" href="#/explore"><i data-i="map"></i> Explore map</a>
     </div>
     <div class="card">
       <h2 class="card-h">This year · <span id="homeYear"></span></h2>
@@ -205,16 +207,21 @@
       <div id="homeBadges" class="home-badges"></div>
     </div>
     <div id="homeGroup" class="card"></div>
+    <div class="card">
+      <h2 class="card-h">Appearance</h2>
+      <div id="themeSeg" class="seg seg3"><button data-theme="auto">Auto</button><button data-theme="light">Light</button><button data-theme="dark">Dark</button></div>
+      <span class="dlabel">Auto follows your phone’s dark-mode setting.</span>
+    </div>
     <p id="homeAllTime" class="dlabel home-all"></p>
   </section>
 
   <!-- Bottom tab bar -->
   <nav id="tabBar" class="tabbar" aria-label="Main">
-    <a href="#/" data-nav="home"><span>🏠</span>Home</a>
-    <a href="#/explore" data-nav="explore"><span>🗺</span>Explore</a>
-    <a href="#/go" data-nav="go" id="tabHike" class="tab-hike"><span class="hike-circle">▶</span>Hike</a>
-    <a href="#/hikes" data-nav="log"><span>📒</span>Log</a>
-    <a href="#/group" data-nav="group"><span>👥</span>Group</a>
+    <a href="#/" data-nav="home"><i data-i="home"></i><span class="tab-l">Home</span></a>
+    <a href="#/explore" data-nav="explore"><i data-i="map"></i><span class="tab-l">Explore</span></a>
+    <a href="#/go" data-nav="go" id="tabHike" class="tab-hike"><span class="hike-circle"><i data-i="play"></i></span><span class="tab-l">Hike</span></a>
+    <a href="#/hikes" data-nav="log"><i data-i="book"></i><span class="tab-l">Log</span></a>
+    <a href="#/group" data-nav="group"><i data-i="users"></i><span class="tab-l">Group</span></a>
   </nav>
 
   <!-- Step 3: hike list -->
@@ -225,13 +232,13 @@
     </div>
     <div class="seg tabs"><a class="on" href="#/hikes" data-tab>Hikes</a><a href="#/places" data-tab>Places</a><a href="#/goals" data-tab>Goals</a></div>
     <div class="tool-row">
-      <button id="importBtn" class="btn small">⬆ Import GPX</button>
-      <button id="exportAllBtn" class="btn small">⬇ Export all</button>
+      <button id="importBtn" class="btn small"><i data-i="upload"></i> Import GPX</button>
+      <button id="exportAllBtn" class="btn small"><i data-i="download"></i> Export all</button>
       <input id="importFile" type="file" multiple hidden>
-      <button id="backupBtn" class="btn small">💾 Back up everything</button>
-      <button id="restoreBtn" class="btn small">♻️ Restore backup</button>
+      <button id="backupBtn" class="btn small"><i data-i="save"></i> Back up everything</button>
+      <button id="restoreBtn" class="btn small"><i data-i="restore"></i> Restore backup</button>
       <input id="restoreFile" type="file" hidden>
-      <button id="healthBtn" class="btn small native-only">❤️ Health &amp; app settings</button>
+      <button id="healthBtn" class="btn small native-only"><i data-i="heart"></i> Health &amp; app settings</button>
     </div>
     <div id="totals" class="totals"></div>
     <ul id="hikeList" class="hike-list"></ul>
@@ -264,7 +271,7 @@
     </div>
     <p id="eleNote" class="ele-note"></p>
     <div id="hrWrap" class="hidden">
-      <h2 class="d-h2">❤️ Heart rate</h2>
+      <h2 class="d-h2">Heart rate</h2>
       <canvas id="hrChart" class="ele-chart" style="height:130px"></canvas>
     </div>
     <button id="fixEleBtn" class="btn wide">Fix elevation</button>
@@ -274,11 +281,11 @@
       <ul id="dWpList" class="hike-list"></ul>
     </div>
 
-    <button id="followRouteBtn" class="btn wide primary">▶ Follow this route on a hike</button>
-    <button id="wxHikeBtn" class="btn wide">☁️ Weather at the start</button>
-    <button id="shareRouteBtn" class="btn wide group-only">📤 Share with my group</button>
-    <button id="dlRouteBtn" class="btn wide">🗺 Download map around this route</button>
-    <button id="exportHikeBtn" class="btn wide">⬇ Export GPX</button>
+    <button id="followRouteBtn" class="btn wide primary"><i data-i="play"></i> Follow this route on a hike</button>
+    <button id="wxHikeBtn" class="btn wide"><i data-i="cloudsun"></i> Weather at the start</button>
+    <button id="shareRouteBtn" class="btn wide group-only"><i data-i="send"></i> Share with my group</button>
+    <button id="dlRouteBtn" class="btn wide"><i data-i="download"></i> Download map around this route</button>
+    <button id="exportHikeBtn" class="btn wide"><i data-i="upload"></i> Export GPX</button>
     <button id="deleteBtn" class="btn wide danger-text">Delete hike</button>
   </section>
 
@@ -309,8 +316,8 @@
     <div class="field">Photos <span id="wpPhotoCount"></span></div>
     <div id="wpPhotos" class="photo-grid"></div>
     <div class="photo-btns">
-      <label class="btn">📷 Take photo<input id="wpCamera" type="file" accept="image/*" capture="environment" hidden></label>
-      <label class="btn">🖼 From gallery<input id="wpGallery" type="file" accept="image/*" multiple hidden></label>
+      <label class="btn"><i data-i="camera"></i> Take photo<input id="wpCamera" type="file" accept="image/*" capture="environment" hidden></label>
+      <label class="btn"><i data-i="image"></i> From gallery<input id="wpGallery" type="file" accept="image/*" multiple hidden></label>
     </div>
     <div class="wp-info">
       <div><span class="dlabel">Location (tap to copy)</span><span id="wpCoords" class="mono"></span></div>
@@ -320,10 +327,10 @@
       <a id="wpHikeLink" class="pl-hike hidden" href="#"></a>
     </div>
     <div class="photo-btns group-only">
-      <button id="wpShare" class="btn">📤 Share with group</button>
-      <button id="wpMeet" class="btn">🚩 Meeting point</button>
+      <button id="wpShare" class="btn"><i data-i="send"></i> Share with group</button>
+      <button id="wpMeet" class="btn"><i data-i="flag"></i> Meeting point</button>
     </div>
-    <button id="wpWeather" class="btn wide">☁️ Weather here</button>
+    <button id="wpWeather" class="btn wide"><i data-i="cloudsun"></i> Weather here</button>
     <button id="wpShowMap" class="btn wide">Show on map</button>
     <button id="wpDelete" class="btn wide danger-text">Delete waypoint</button>
   </section>
@@ -359,7 +366,7 @@
 
   <!-- Step 6: download progress -->
   <div id="dlPill" class="dl-pill hidden">
-    <button id="dlPillOpen" class="dl-pill-main">⬇ <span id="dlPillName"></span> <b id="dlPillPct">0%</b>
+    <button id="dlPillOpen" class="dl-pill-main"><i data-i="download"></i> <span id="dlPillName"></span> <b id="dlPillPct">0%</b>
       <span class="dl-track"><span id="dlPillBar" class="dl-bar"></span></span></button>
     <button id="dlPillStop" class="btn small">Pause</button>
   </div>
@@ -441,7 +448,7 @@
       <button id="hcBack" class="back" aria-label="Back">‹ Back</button>
       <h1>Health &amp; app</h1>
     </div>
-    <h2 class="d-h2">❤️ Health Connect</h2>
+    <h2 class="d-h2">Health Connect</h2>
     <div class="wp-info">
       <div><span class="dlabel">Status</span><b id="hcState">Not connected</b></div>
       <button id="hcConnect" class="btn primary wide">Connect Health Connect</button>
@@ -452,7 +459,7 @@
     </div>
     <ul id="hcWorkouts" class="hike-list" style="margin-top:10px"></ul>
     <p class="ele-note">Heart rate comes from whatever writes to Health Connect (e.g. a Galaxy Watch via Samsung Health, Fitbit, Garmin Connect). Workouts from other apps import without a route — Health Connect doesn’t share routes between apps.</p>
-    <h2 class="d-h2">📍 Recording with the screen off</h2>
+    <h2 class="d-h2">Recording with the screen off</h2>
     <p class="ele-note">While recording or sharing, HikeDex shows a notification and keeps GPS running in your pocket. If it stops when the screen is off: Settings → Apps → HikeDex → <b>Battery → Unrestricted</b>, and Location → <b>Allow all the time</b> or <b>While using the app</b>.</p>
     <button id="locSettings" class="btn wide">Open HikeDex app settings</button>
   </section>
@@ -484,7 +491,7 @@
       <button id="trSearch" class="btn">Search</button>
     </div>
     <ul id="trResults" class="hike-list" style="margin-top:8px"></ul>
-    <button id="trFind" class="btn primary wide">🔎 Find trails in this map area</button>
+    <button id="trFind" class="btn primary wide"><i data-i="search"></i> Find trails in this map area</button>
     <button id="trClear" class="btn wide danger-text" style="color:#6b766e">Clear results from the map</button>
     <div id="trList"></div>
   </section>
@@ -494,7 +501,7 @@
     <div class="view-head">
       <button id="wxBack" class="back" aria-label="Back">‹ Back</button>
       <h1 id="wxTitle">Weather</h1>
-      <button id="wxRefresh" class="link-btn">↻ Refresh</button>
+      <button id="wxRefresh" class="link-btn"><i data-i="refresh"></i> Refresh</button>
     </div>
     <p id="wxWhere" class="d-date"></p>
     <div id="wxBody"></div>
@@ -527,13 +534,14 @@
   </div>
 
   <div id="installTip" class="install-tip hidden">
-    <span>Install: tap <b>Share</b> <span aria-hidden="true">⬆︎</span> then <b>Add to Home Screen</b>.</span>
-    <button id="installTipClose" aria-label="Dismiss">✕</button>
+    <span>Install: tap <b>Share</b> <i data-i="upload"></i> then <b>Add to Home Screen</b>.</span>
+    <button id="installTipClose" aria-label="Dismiss"><i data-i="x"></i></button>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="icons.js"></script>
   <script src="db.js"></script>
   <script src="stats.js"></script>
   <script src="recorder.js"></script>

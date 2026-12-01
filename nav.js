@@ -464,7 +464,7 @@ out body qt;`;
       const lim = Math.max(45, (c.accuracy || 10) * 1.5);
       if (m.d > lim) { if (++route.offN >= 3 && !route.off) { route.off = true; if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } }
       else if (m.d < 30) { route.off = false; route.offN = 0; }
-      if (!route.ended && route.total - m.s < 30 && route.total > 200 && !route.off) { route.ended = true; toast('🏁 You’ve reached the end of the route', 5000); }
+      if (!route.ended && route.total - m.s < 30 && route.total > 200 && !route.off) { route.ended = true; toast('You’ve reached the end of the route', 5000); }
     }
     updateOnWay(ll, c.accuracy);
 
@@ -543,9 +543,10 @@ out body qt;`;
     $('nGain').textContent = ftStr(st.gainM);
     $('nEle').textContent = st.eleNow == null ? (pos && pos.alt != null ? ftStr(pos.alt) : '–') : ftStr(st.eleNow);
     const paused = rec.state === 'paused';
-    $('navStatus').textContent = rec.state === 'idle' ? 'Not recording' : paused ? '❚❚ Paused' : '● Recording · ' + fmtDur(rec.elapsedMs());
+    $('navStatus').textContent = rec.state === 'idle' ? 'Not recording' : paused ? 'Paused' : '● Recording · ' + fmtDur(rec.elapsedMs());
     $('navStatus').classList.toggle('paused', paused);
-    $('navPause').textContent = paused ? '▶ Resume' : '❚❚ Pause';
+    const pk = paused ? 'r' : 'p';
+    if ($('navPause').dataset.k !== pk) { $('navPause').dataset.k = pk; $('navPause').innerHTML = paused ? HD.I('play') + ' Resume' : HD.I('pause') + ' Pause'; }
     $('navMini').textContent = `${(st.distM / MI).toFixed(2)} mi · ${fmtDur(st.movingMs)} moving · ↑ ${ftStr(st.gainM)} ft` +
       (route && route.at ? ` · ${(Math.max(0, route.total - route.at.s) / MI).toFixed(2)} mi left` : '');
     placeRecenter();
@@ -595,7 +596,7 @@ out body qt;`;
       `<label class="nav-opt"><input type="radio" name="navRoute" value=""${preId ? '' : ' checked'}><span><b>Just record</b><span class="dlabel">No route — trail names still show</span></span></label>` +
       (routes.length ? '<h3>Saved routes</h3>' + routes.map(row).join('') : '') +
       (hikes.length ? '<h3>Follow a past hike</h3>' + hikes.map(row).join('') : '') +
-      (!routes.length ? '<p class="dlabel nav-tip">Tip: save routes from 🔎 trail search in Explore, from a group chat, or import a GPX in Log.</p>' : '');
+      (!routes.length ? '<p class="dlabel nav-tip">Tip: save routes from trail search in Explore, from a group chat, or import a GPX in Log.</p>' : '');
     $('navSheet').classList.remove('hidden');
     await pickRoute(preId || '');
   }
