@@ -919,3 +919,4 @@ label.btn { cursor: pointer; }
 .nav-on { border-left: none; position: relative; padding-left: 26px; }
 .nav-on::before { content: ""; position: absolute; left: 11px; top: 12px; width: 7px; height: 24px; border-radius: 1.5px; background: var(--blaze);
   box-shadow: 0 0 0 1px rgba(0,0,0,0.15); }
+.brand-logo { width: 30px; height: 30px; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
