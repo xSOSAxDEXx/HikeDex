@@ -1,6 +1,6 @@
 /* HikeDex service worker — keeps the app and recently viewed map tiles available offline.
    When you change app files, bump VERSION so phones pick up the new copy. */
-const VERSION = 'v26';
+const VERSION = 'v27';
 const SHELL_CACHE = `shell-${VERSION}`;
 const LIB_CACHE = 'libs-v1';
 const TILE_CACHE = 'tiles-v1';

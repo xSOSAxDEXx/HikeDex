@@ -35,7 +35,7 @@ A mobile-first, offline-first hiking web app (PWA) in plain HTML/CSS/JavaScript.
 - **Colors** from the White Mountains: spruce green, granite gray, birch-white paper, yellow trail blazes, and fall-maple red for warnings and Finish.
 - **Light and dark mode.** Home → **Appearance**: **Auto** follows your phone's dark-mode setting; or choose **Light** or **Dark**. The round button at the top right of Home switches between light and dark instantly. In dark mode the topo map is dimmed about 25% so it's easier on your eyes at night; lines stay readable.
 - **Icons**: clean line icons drawn into the app (no emoji, no extra download, work offline). Waypoints show as colored discs with the type's icon (summit green, water blue, trailhead brown, parking navy, viewpoint purple, campsite orange, junction gray, hazard red). Badges are colored medallions.
-- **Logo**: Dexter the goldendoodle (curly apricot coat, floppy ears, blue paw tag, plaid bandana) in front of a White Mountains skyline. It's the app icon on your home screen and in the Android app, the browser tab icon, and the badge in the map's top bar.
+- **Logo**: Dexter the goldendoodle as a rugged trail dog (shaggy apricot coat and ears, scruffy beard, red-and-black buffalo-check bandana, hiking harness, his blue paw tag) in front of a White Mountains skyline. It's the app icon on your home screen and in the Android app, the browser tab icon, and the badge in the map's top bar.
 - **Headings** use a serif font, like a carved trail sign. The active tab gets a little yellow blaze, and the GPS screen's "You're on" sign has a painted blaze.
 
 ### App layout: Home · Explore · ▶ Hike · Log · Group
@@ -260,7 +260,7 @@ GPS in the browser only works on an `https://` address, so it's hosted on GitHub
 5. Wait 1–2 minutes. Your app is at **https://xsosaxdexx.github.io/HikeDex/** (use the same capital letters).
 
 ### Updating to a new version
-Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v26`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
+Claude pushes updates straight to the repo, and GitHub Pages republishes in 1–2 minutes. Each release bumps `VERSION` in `sw.js` (currently `v27`); if you edit files yourself, raise that number. On the phone, fully close the app (swipe it away from recent apps) and reopen it. With signal, the app loads its latest files on open (it waits at most 3 seconds, then uses the saved copy). Right after a release, GitHub's delivery network can keep serving the old files for up to ~10 minutes.
 
 ## Testing on Android
 
