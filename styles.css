@@ -632,7 +632,7 @@ body:not(.explore) .nav-pill { display: none; }
 
 /* Active hike: GPS screen */
 body.nav .topbar, body.nav .fab-stack, body.nav .readout, body.nav .share-bar, body.nav .legend-btn, body.nav .legend-panel,
-body.nav .tr-card, body.nav .leaflet-control-layers, body.nav .leaflet-control-zoom, body.nav .help-banner { display: none !important; }
+body.nav .tr-card, body.nav .leaflet-control-layers, body.nav .leaflet-control-zoom { display: none !important; }
 body.nav .me-dot { display: none; }
 body.nav .leaflet-bottom { bottom: 0; }
 #map.rotating .leaflet-control-container { display: none; }
